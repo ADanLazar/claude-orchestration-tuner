@@ -2,7 +2,7 @@
 // Each dial value maps to a sentence or two.
 import type { Profile } from './profile'
 
-export const MAX_CHARS = 5000
+export const MAX_CHARS = 5500
 
 /** Goes in front of the brief in the system prompt; not part of its limit. */
 export const GUARD =
@@ -37,17 +37,17 @@ const TEAM: Record<string, string> = {
 }
 const HEADING = 'When you use a team:'
 const DECISIONS =
-  'You make the decisions: architecture, acceptance criteria, order of work. The planner turns ' +
-  'them into a plan file, and implementers work from that file.'
+  'You make the decisions: architecture, acceptance criteria, order of work. The implementation-plan-writer ' +
+  'turns them into a plan file, and implementers work from that file.'
 // In place of DECISIONS when the profile has a spec-writer. Where Claude asks nothing, the
 // decisions are not shared with the person.
 const threeStages = (asks: boolean): string =>
   `You make the decisions${asks ? ', with the person where they are theirs' : ''}: architecture, ` +
   'acceptance criteria, order of work. The work then goes in three stages: tune:spec-writer ' +
-  'writes the feature spec, tune:planner turns the spec into an implementation plan, and ' +
-  'implementers build from that plan. Skip the spec when what was settled fits in your message ' +
-  'to the planner, and any stage the job does not need. Settle the open questions a spec hands ' +
-  'back before the plan is written.'
+  'writes the feature spec, tune:implementation-plan-writer turns the spec into an ' +
+  'implementation plan, and implementers build from that plan. Skip the spec when what was ' +
+  'settled fits in your message to the implementation-plan-writer, and any stage the job does ' +
+  'not need. Settle the open questions a spec hands back before the plan is written.'
 // A specialist is named with the kind of work it is for, not in the general list.
 const SPECIALISTS: Record<string, string> = {
   investigator: 'tune:investigator to read the code and documents around a request before it is shaped or planned',

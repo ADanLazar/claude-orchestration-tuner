@@ -1,6 +1,6 @@
 // `/tune` with words: each command reads or changes profiles and answers in text.
 import { render } from './brief'
-import { STAGES } from './profile'
+import { RENAMED, STAGES } from './profile'
 import type { Level, Profile } from './profile'
 import { cannotRemove, change, create, get, has, kind, load, names, remove, reset, use } from './store'
 import type { Io, World } from './store'
@@ -156,7 +156,10 @@ async function set(io: Io, world: World, rest: string[]): Promise<Answer> {
   }
   const profile = get(world, target)
 
-  let path = words[0] as string
+  // A role may be typed by a name it had before, alone or as "roles.<name>.<dial>".
+  let path = (words[0] as string).replace(/^(roles\.)?([^.]+)/, (typed, prefix = '', role) =>
+    has(RENAMED, role) ? `${prefix}${RENAMED[role]}` : typed,
+  )
   let value = words.slice(1).join(' ')
   let said = path
   // "executor effort high" is the short way to write "roles.executor.effort high"; "main" likewise.

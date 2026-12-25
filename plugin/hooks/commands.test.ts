@@ -23,7 +23,7 @@ test('show prints every dial', async () => {
 
   expect(text).toMatch(/^build: Builds with a team of role agents\./)
   expect(text).toMatch(/^you\s+fable \/ high$/m)
-  expect(text).toMatch(/^security-reviewer\s+opus \/ medium$/m)
+  expect(text).toMatch(/^security-reviewer\s+opus \/ xhigh$/m)
   expect(text).toMatch(/^team\s+when-split$/m)
   expect(text).toMatch(/^escalation\s+on$/m)
   expect(text).toMatch(/^order\s+correct, time, tokens$/m)
@@ -35,19 +35,19 @@ test('show tags the three stage agents', async () => {
   const { text } = await run(makeIo().io, ['show'])
 
   expect(text).toMatch(/^spec-writer\s+fable \/ high  \(spec\)$/m)
-  expect(text).toMatch(/^planner\s+opus \/ high  \(plan\)$/m)
-  expect(text).toMatch(/^executor\s+sonnet \/ medium  \(build\)$/m)
+  expect(text).toMatch(/^implementation-plan-writer\s+opus \/ high  \(plan\)$/m)
+  expect(text).toMatch(/^executor\s+sonnet \/ high  \(build\)$/m)
 })
 
-test('set executor effort high changes the level of the profile in force', async () => {
+test('set executor effort max changes the level of the profile in force', async () => {
   const fake = makeIo()
-  const { text, changed } = await run(fake.io, words('set executor effort high'))
+  const { text, changed } = await run(fake.io, words('set executor effort max'))
   const world = await load(fake.io)
 
   expect(changed).toBe(true)
-  expect(get(world, 'build').roles.executor!.effort).toBe('high')
+  expect(get(world, 'build').roles.executor!.effort).toBe('max')
   expect(kind(world, 'build')).toBe('changed')
-  expect(text).toMatch(/^build: executor effort is now high\./)
+  expect(text).toMatch(/^build: executor effort is now max\./)
   expect(text).toContain('reset build')
 })
 
@@ -134,8 +134,8 @@ test('why prints a line per role with its price multiple', async () => {
   const { text } = await run(makeIo().io, ['why'])
 
   expect(text).toMatch(/^you\s+fable \/ high\s+4x$/m)
-  expect(text).toMatch(/^planner\s+opus \/ high\s+2x$/m)
-  expect(text).toMatch(/^executor\s+sonnet \/ medium\s+1x$/m)
+  expect(text).toMatch(/^implementation-plan-writer\s+opus \/ high\s+2x$/m)
+  expect(text).toMatch(/^executor\s+sonnet \/ high\s+1x$/m)
   expect(text).toMatch(/^writer\s+haiku \/ high\s+0\.05x$/m)
   expect(text).toContain('Speed and intelligence. The starting point for agentic coding.')
   expect(text).toContain('Effort has no price of its own.')
@@ -155,10 +155,10 @@ test('"in <word>" names another profile only when there is one of that name', as
   await run(fake.io, words('set start_higher sign-in, logs in staging'))
   expect(get(await load(fake.io), 'build').start_higher).toEqual(['sign-in', 'logs in staging'])
 
-  await run(fake.io, words('set executor effort high in prod'))
+  await run(fake.io, words('set executor effort low in prod'))
   const world = await load(fake.io)
-  expect(get(world, 'prod').roles.executor!.effort).toBe('high')
-  expect(get(world, 'build').roles.executor!.effort).toBe('medium')
+  expect(get(world, 'prod').roles.executor!.effort).toBe('low')
+  expect(get(world, 'build').roles.executor!.effort).toBe('high')
 })
 
 test('the main conversation takes the short form too, and quotes in a note are kept', async () => {
@@ -208,4 +208,21 @@ test('HELP names track', () => {
 
 test('HELP names progress', () => {
   expect(HELP).toContain('progress  ')
+})
+
+test('the old name still works when typed', async () => {
+  const fake = makeIo()
+  const { text, changed } = await run(fake.io, words('set planner effort max'))
+
+  expect(changed).toBe(true)
+  expect(text).toMatch(/^build: implementation-plan-writer effort is now max\./)
+  expect(get(await load(fake.io), 'build').roles['implementation-plan-writer']!.effort).toBe('max')
+
+  expect((await run(fake.io, words('set planner model fable'))).text).toBe('build: implementation-plan-writer model is now fable.')
+  expect((await run(fake.io, words('set roles.planner.model haiku'))).text).toBe(
+    'build: roles.implementation-plan-writer.model is now haiku.',
+  )
+  const roles = get(await load(fake.io), 'build').roles
+  expect(roles['implementation-plan-writer']).toEqual({ model: 'haiku', effort: 'max' })
+  expect('planner' in roles).toBe(false)
 })

@@ -97,6 +97,10 @@ const ORDERS = [
   ['tokens', 'time', 'correct'],
 ]
 
+// Names up to this length share one column, two past the longest of them; a longer name takes one space.
+const COLUMN_NAME_MAX = 18
+const nameCell = (name: string, column: number): string => (name.length < column ? name.padEnd(column) : `${name} `)
+
 /** "build-2" for build, then "build-3": the first such name nobody has. */
 function nextName(taken: string[], inForceNow: string): string {
   const base = inForceNow.replace(/-\d+$/, '')
@@ -1117,6 +1121,7 @@ export const register: Register = on => {
         reasons = { rows: [], caveats: ['The notes that explain the levels could not be read.'], sources: [] }
       }
     }
+    const column = Math.max(0, ...Object.keys(profile.roles).map(role => role.length).filter(n => n <= COLUMN_NAME_MAX)) + 2
     // Choosing the value already shown is not a change: it must not turn a shipped profile into a copy.
     const set = (path: string, current: string) => (value: string) =>
       value === current ? undefined : act($, io => change(io, name, path, value))
@@ -1198,29 +1203,33 @@ export const register: Register = on => {
           {profile.main.model} / {profile.main.effort}
           {mismatch ? `   (now: ${mine?.effort} - set with /effort ${profile.main.effort})` : ''}
         </Text>
-        {Object.entries(profile.roles).map(([role, level]) => (
-          <Box>
-            <Text>
-              {role.padEnd(19)}
-              {filled.includes(`roles.${role}`) ? 'new ' : ''}
-            </Text>
-            <Select
-              key={`model:${role}`}
-              options={[...new Set([...MODELS, level.model])].map(value => ({ value }))}
-              value={level.model}
-              onSelect={set(`roles.${role}.model`, level.model)}
-            />
-            <Text> </Text>
-            <Select
-              key={`effort:${role}`}
-              options={EFFORTS.map(value => ({ value }))}
-              value={level.effort}
-              onSelect={set(`roles.${role}.effort`, level.effort)}
-            />
-            {/* A full model id already fills the row, so it gets no tag. */}
-            {STAGES[role] !== undefined && MODELS.includes(level.model) && <Text dimColor> {STAGES[role]}</Text>}
-          </Box>
-        ))}
+        {Object.entries(profile.roles).map(([role, level]) => {
+          const label = `${nameCell(role, column)}${filled.includes(`roles.${role}`) ? 'new ' : ''}`
+          // A full model id already fills the row, so it gets no tag.
+          const tag = STAGES[role] !== undefined && MODELS.includes(level.model) ? ` ${STAGES[role]}` : ''
+          // A picker draws its value and then " ▾"; one space stands between the two.
+          const width = label.length + `${level.model} ▾ ${level.effort} ▾`.length + tag.length
+
+          return (
+            <Box>
+              <Text>{label}</Text>
+              <Select
+                key={`model:${role}`}
+                options={[...new Set([...MODELS, level.model])].map(value => ({ value }))}
+                value={level.model}
+                onSelect={set(`roles.${role}.model`, level.model)}
+              />
+              <Text> </Text>
+              <Select
+                key={`effort:${role}`}
+                options={EFFORTS.map(value => ({ value }))}
+                value={level.effort}
+                onSelect={set(`roles.${role}.effort`, level.effort)}
+              />
+              {tag !== '' && width <= e.props.bodyColumns && <Text dimColor>{tag}</Text>}
+            </Box>
+          )
+        })}
         {filled.length > 0 && (
           <Box>
             <Text dimColor>An update added what is marked new, at the shipped values. </Text>
@@ -1300,7 +1309,7 @@ export const register: Register = on => {
         {running.length === 0 && <Text dimColor>no agents running</Text>}
         {running.slice(0, 12).map((agent: any) => (
           <Text>
-            {String(agent.type).replace(/^tune:/, '').padEnd(19)}
+            {nameCell(String(agent.type).replace(/^tune:/, ''), column)}
             {familyOf(String(agent.model ?? '?'))} / {agent.effort ?? '-'}
             {typeof agent.tokenCount === 'number' ? `   ${thousands(agent.tokenCount)}` : ''}
           </Text>

@@ -11,7 +11,7 @@ test('the row names the profile and two levels', async ($, on) => {
   await $.session.start(START)
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...ROW, surface })
-    expect((await words(ui)).trim()).toBe('tune: build · exec sonnet/med · review opus/med')
+    expect((await words(ui)).trim()).toBe('tune: build · exec sonnet/high · review sonnet/high')
     expect((await ui.find({ type: 'Button', key: 'panel' })) !== undefined).toBe(true)
     await ui.unmount()
   }
@@ -23,7 +23,7 @@ test('the row marks a main conversation at another effort', async ($, on) => {
   await mainRanAt($, 'claude-fable-5-2', 'medium')
   const ui = await $.ui.mount({ ...ROW, surface: 'terminal' })
 
-  expect((await words(ui)).trim()).toBe('tune: build · exec sonnet/med · review opus/med · you medium!')
+  expect((await words(ui)).trim()).toBe('tune: build · exec sonnet/high · review sonnet/high · you medium!')
   await ui.unmount()
 })
 
@@ -48,7 +48,7 @@ test('the row shortens in steps and never wraps', async ($, on) => {
     return text
   }
 
-  expect(await at(40)).toBe('tune: build · exec sonnet/med')
+  expect(await at(40)).toBe('tune: build · exec sonnet/high')
   expect(await at(14)).toBe('tune: build')
   expect((await at(8)).length <= 8).toBe(true)
   expect((await at(8)).startsWith('tune')).toBe(true)
@@ -118,7 +118,7 @@ test('the row shows the count of tasks done when a plan is tracked', async ($, o
   await withPlan($, on, true)
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...ROW, surface })
-    expect((await words(ui)).trim()).toBe('tune: build · 0/3 tasks · exec sonnet/med · review opus/med')
+    expect((await words(ui)).trim()).toBe('tune: build · 0/3 tasks · exec sonnet/high · review sonnet/high')
     await ui.unmount()
   }
 })
@@ -127,7 +127,7 @@ test('on a narrow row the levels go before the count', () => {
   const world = { shipped: { build: BUILD }, own: {}, filled: {}, broken: {}, inForce: 'build', stamp: '', storeError: null, note: null }
   const view: View = { world, brief: '', applied: '', problems: [] }
 
-  expect(rowText(view, null, 41, '0/3 tasks')).toBe('tune: build · 0/3 tasks · exec sonnet/med')
+  expect(rowText(view, null, 42, '0/3 tasks')).toBe('tune: build · 0/3 tasks · exec sonnet/high')
   expect(rowText(view, null, 30, '0/3 tasks')).toBe('tune: build · 0/3 tasks')
   expect(rowText(view, null, 15, '0/3 tasks')).toBe('tune: build')
 })

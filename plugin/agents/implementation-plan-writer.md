@@ -1,5 +1,5 @@
 ---
-name: planner
+name: implementation-plan-writer
 description: Use to turn a feature spec, or decisions already made, into a written implementation plan of small tasks, before a build of more than a few steps. It writes the plan file and changes no code.
 model: opus
 effort: high

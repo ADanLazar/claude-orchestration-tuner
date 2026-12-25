@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BUILD, copy, failure } from './kit'
+import { asSavedBefore, BUILD, copy, failure } from './kit'
 import { fill, setDial, validate } from './profile'
 
 test('validate accepts the shipped shape and returns a copy', () => {
@@ -28,11 +28,11 @@ test('validate names the field', () => {
 
 test('validate accepts a full model id', () => {
   const full = copy(BUILD)
-  full.roles.planner!.model = 'claude-opus-5-5'
-  expect(validate(full).roles.planner!.model).toBe('claude-opus-5-5')
+  full.roles['implementation-plan-writer']!.model = 'claude-opus-5-5'
+  expect(validate(full).roles['implementation-plan-writer']!.model).toBe('claude-opus-5-5')
 
-  full.roles.planner!.model = 'gpt'
-  expect(failure(() => validate(full))).toMatch(/^roles\.planner\.model: /)
+  full.roles['implementation-plan-writer']!.model = 'gpt'
+  expect(failure(() => validate(full))).toMatch(/^roles\.implementation-plan-writer\.model: /)
 })
 
 test('setDial changes one dial and leaves the input alone', () => {
@@ -69,7 +69,7 @@ test('fill takes what an older profile lacks from the shipped one', () => {
   const { profile, filled } = fill(older, BUILD)
 
   expect(profile.name).toBe('fast')
-  expect(profile.roles.designer).toEqual({ model: 'sonnet', effort: 'medium' })
+  expect(profile.roles.designer).toEqual({ model: 'fable', effort: 'medium' })
   expect(profile.agents).toBe('fresh-per-task')
   expect(profile.roles.executor!.effort).toBe('low')
   expect('ghost' in profile.roles).toBe(false)
@@ -108,12 +108,36 @@ test('setDial changes questions and reports', () => {
 })
 
 test('fill gives a profile saved by 0.1.0 the two dials', () => {
-  const older: Record<string, unknown> = copy(BUILD)
+  const older: Record<string, any> = asSavedBefore(BUILD)
+  older.roles.planner = { model: 'fable', effort: 'low' }
   delete older.questions
   delete older.reports
   const { profile, filled } = fill(older, BUILD)
 
   expect(profile.questions).toBe('when-unclear')
   expect(profile.reports).toBe('each-milestone')
+  expect(profile.roles['implementation-plan-writer']).toEqual({ model: 'fable', effort: 'low' })
   expect(filled).toEqual(['questions', 'reports'])
+})
+
+test('a stored planner level moves to the new name', () => {
+  const older = asSavedBefore(BUILD)
+  older.roles.planner = { model: 'fable', effort: 'max' }
+  const { profile, filled } = fill(older, BUILD)
+
+  expect(profile.roles['implementation-plan-writer']).toEqual({ model: 'fable', effort: 'max' })
+  expect('planner' in profile.roles).toBe(false)
+  expect(filled).toEqual([])
+  expect(Object.keys(profile.roles)).toEqual(Object.keys(BUILD.roles))
+})
+
+test('both names stored: the new one wins', () => {
+  const both: any = copy(BUILD)
+  both.roles.planner = { model: 'fable', effort: 'max' }
+  both.roles['implementation-plan-writer'] = { model: 'haiku', effort: 'low' }
+  const { profile, filled } = fill(both, BUILD)
+
+  expect(profile.roles['implementation-plan-writer']).toEqual({ model: 'haiku', effort: 'low' })
+  expect('planner' in profile.roles).toBe(false)
+  expect(filled).toEqual([])
 })

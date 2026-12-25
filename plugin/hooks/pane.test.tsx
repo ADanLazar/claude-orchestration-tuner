@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BUILD, copy, fake, latest, mainRanAt, makeIo, ownIn, PANE, START, words } from './kit'
+import { asSavedBefore, BUILD, copy, fake, latest, mainRanAt, makeIo, ownIn, PANE, START, words } from './kit'
 
 const FAST = { ...copy(BUILD), name: 'fast' }
 const has = async (ui: any, type: string, key: string): Promise<boolean> => (await ui.find({ type, key })) !== undefined
@@ -27,11 +27,11 @@ test('choosing an effort changes the profile and registers the persona again', a
   fake(on, world)
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  await ui.select({ key: 'effort:executor', value: 'high' })
+  await ui.select({ key: 'effort:executor', value: 'xhigh' })
   await ui.select({ key: 'model:writer', value: 'sonnet' })
 
-  expect(stored(world).build.roles.executor.effort).toBe('high')
-  expect(latest(world, 'executor')!.effort).toBe('high')
+  expect(stored(world).build.roles.executor.effort).toBe('xhigh')
+  expect(latest(world, 'executor')!.effort).toBe('xhigh')
   expect(latest(world, 'writer')!.model).toBe('sonnet')
   await ui.unmount()
 })
@@ -49,7 +49,7 @@ test('changing the shipped profile marks it changed and offers reset; reset retu
   await ui.press({ key: 'reset' })
 
   expect(stored(world).build).toBe(undefined)
-  expect(latest(world, 'executor')!.effort).toBe('medium')
+  expect(latest(world, 'executor')!.effort).toBe('high')
   expect(await has(ui, 'Button', 'reset')).toBe(false)
   await ui.unmount()
 })
@@ -109,7 +109,7 @@ test('another press between clears the question', async ($, on) => {
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'delete' })
-  await ui.select({ key: 'effort:executor', value: 'high' })
+  await ui.select({ key: 'effort:executor', value: 'low' })
   expect((await words(ui)).includes('Press delete again')).toBe(false)
 
   await ui.press({ key: 'delete' })
@@ -137,11 +137,11 @@ test('a rule select changes the brief', async ($, on) => {
 
 test('a full model id is shown as its own option', async ($, on) => {
   const changed = copy(BUILD)
-  changed.roles.planner = { model: 'claude-opus-5-5', effort: 'high' }
+  changed.roles['implementation-plan-writer'] = { model: 'claude-opus-5-5', effort: 'high' }
   fake(on, makeIo({ profiles: { build: changed } }))
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  const select: any = await ui.find({ type: 'Select', key: 'model:planner' })
+  const select: any = await ui.find({ type: 'Select', key: 'model:implementation-plan-writer' })
 
   expect(select.props.value).toBe('claude-opus-5-5')
   expect(select.props.options.map((option: any) => option.value)).toEqual(['haiku', 'sonnet', 'opus', 'fable', 'claude-opus-5-5'])
@@ -167,29 +167,112 @@ test('the three stage agents come first and are tagged', async ($, on) => {
 
   expect(rows.length).toBe(10)
   expect(rows[0]).toMatch(/^spec-writer\s+.*fable.*high.*\bspec\b/)
-  expect(rows[1]).toMatch(/^planner\s+.*opus.*high.*\bplan\b/)
-  expect(rows[2]).toMatch(/^executor\s+.*sonnet.*medium.*\bbuild\b/)
+  expect(rows[1]).toMatch(/^implementation-plan-writer\s+.*opus.*high.*\bplan\b/)
+  expect(rows[2]).toMatch(/^executor\s+.*sonnet.*high.*\bbuild\b/)
   expect(rows.slice(3).filter(row => /\b(spec|plan|build)\s*$/.test(row))).toEqual([])
   expect((await ui.find({ type: 'Text', text: /^ build$/ }))?.props.dimColor).toBe(true)
   await ui.unmount()
 })
 
+/** Each levels row's width in columns, as drawn: its strings, and ` ▾` after each picker's value. */
+async function rowWidths(ui: any): Promise<number[]> {
+  const width = (node: any): number =>
+    typeof node === 'string'
+      ? node.length
+      : node.type === 'Select'
+        ? String(node.props.value).length + 2
+        : (node.children ?? []).reduce((sum: number, child: any) => sum + width(child), 0)
+  const boxes: any[] = await ui.findAll({ type: 'Box' })
+
+  return boxes
+    .filter(box => box.children.some((child: any) => String(child.props?.key).startsWith('model:')))
+    .map(box => width(box))
+}
+
+/** Every role at the widest short values, and the long name's row marked new: its level is then the shipped one. */
+function widest(): ReturnType<typeof makeIo> {
+  const even = copy(FAST)
+  for (const role of Object.keys(even.roles)) {
+    even.roles[role] = { model: 'sonnet', effort: 'medium' }
+  }
+  const shipped = copy(BUILD)
+  shipped.roles['implementation-plan-writer'] = { model: 'sonnet', effort: 'medium' }
+  delete even.roles['implementation-plan-writer']
+  const world = makeIo({ profiles: { fast: even }, inForce: 'fast' })
+  world.files['/plugins/tune/profiles/build.json'] = JSON.stringify(shipped)
+
+  return world
+}
+
+test('no levels row is wider than the pane', async ($, on) => {
+  fake(on, makeIo())
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const widths = await rowWidths(ui)
+
+  expect(widths.length).toBe(10)
+  expect(widths.filter(width => width > PANE.props.bodyColumns)).toEqual([])
+  await ui.unmount()
+})
+
+test('no levels row is wider than the pane at the widest values', async ($, on) => {
+  fake(on, widest())
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const widths = await rowWidths(ui)
+
+  expect(widths.length).toBe(10)
+  expect(widths.filter(width => width > PANE.props.bodyColumns)).toEqual([])
+  await ui.unmount()
+})
+
+test('the long name keeps its tag when it fits', async ($, on) => {
+  fake(on, makeIo())
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect((await personaRows(ui))[1]).toMatch(/^implementation-plan-writer\s+opus\s+high\s+plan$/)
+  await ui.unmount()
+})
+
+test('the tag gives way when the row would not fit', async ($, on) => {
+  fake(on, widest())
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect((await personaRows(ui))[1]).toMatch(/^implementation-plan-writer\s+new\s+sonnet\s+medium$/)
+  await ui.unmount()
+})
+
+test('a long name keeps a space before its level under running now', async ($, on) => {
+  const world = makeIo()
+  world.agents = [
+    { id: 'a1', type: 'tune:implementation-plan-writer', taskStatus: 'running', model: 'claude-opus-5-5', effort: 'high' },
+  ]
+  fake(on, world)
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect(await words(ui)).toMatch(/implementation-plan-writer opus \/ high/)
+  await ui.unmount()
+})
+
 test('a row with a full model id carries no stage tag', async ($, on) => {
   const own = copy(FAST)
-  own.roles.executor = { model: 'claude-sonnet-5-5', effort: 'medium' }
+  own.roles.executor = { model: 'claude-sonnet-5-5', effort: 'high' }
   fake(on, makeIo({ profiles: { fast: own }, inForce: 'fast' }))
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   const rows = await personaRows(ui)
 
-  expect(rows[2]).toMatch(/^executor\s+.*claude-sonnet-5-5.*medium/)
+  expect(rows[2]).toMatch(/^executor\s+.*claude-sonnet-5-5.*high/)
   expect(rows[2]).not.toMatch(/\bbuild\s*$/)
-  expect(rows[1]).toMatch(/^planner\s+.*\bplan\s*$/)
+  expect(rows[1]).toMatch(/^implementation-plan-writer\s+.*\bplan\s*$/)
   await ui.unmount()
 })
 
 test('the spec-writer\'s row is marked new on a profile saved by 0.2.0', async ($, on) => {
-  const older: any = copy(FAST)
+  const older = asSavedBefore(FAST)
   delete older.roles['spec-writer']
   fake(on, makeIo({ profiles: { fast: older }, inForce: 'fast' }))
   await $.session.start(START)
@@ -200,7 +283,7 @@ test('the spec-writer\'s row is marked new on a profile saved by 0.2.0', async (
 })
 
 test('the investigator\'s row is marked new on a profile saved by 0.1.0', async ($, on) => {
-  const older: any = copy(FAST)
+  const older = asSavedBefore(FAST)
   delete older.roles.investigator
   delete older.questions
   delete older.reports
@@ -222,7 +305,7 @@ test('a filled profile shows new on the filled row and keep saves it', async ($,
 
   expect(await words(ui)).toMatch(/designer\s+new/)
   await ui.press({ key: 'keep' })
-  expect(stored(world).fast.roles.designer).toEqual({ model: 'sonnet', effort: 'medium' })
+  expect(stored(world).fast.roles.designer).toEqual({ model: 'fable', effort: 'medium' })
   expect(await has(ui, 'Button', 'keep')).toBe(false)
   await ui.unmount()
 })
@@ -268,7 +351,7 @@ test('why shows a reason for each row', async ($, on) => {
 
   await ui.press({ key: 'why' })
   const text = await words(ui)
-  expect(text).toMatch(/executor: sonnet \/ medium, 1x the price of Sonnet/)
+  expect(text).toMatch(/executor: sonnet \/ high, 1x the price of Sonnet/)
   expect(text).toMatch(/Speed and intelligence\. The starting point for agentic coding\./)
   expect(text).toMatch(/you: fable \/ high, 4x the price of Sonnet/)
 
@@ -376,7 +459,7 @@ test('the widget form is one line', async ($, on) => {
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, placement: 'widget' }, surface: 'desktop' } as any)
 
-  expect((await words(ui)).trim()).toBe('tune: build · exec sonnet/med · review opus/med')
+  expect((await words(ui)).trim()).toBe('tune: build · exec sonnet/high')
   expect(await has(ui, 'Select', 'effort:executor')).toBe(false)
   await ui.unmount()
 })
@@ -439,7 +522,7 @@ test('choosing the value already shown changes nothing', async ($, on) => {
   fake(on, world)
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  await ui.select({ key: 'effort:executor', value: 'medium' })
+  await ui.select({ key: 'effort:executor', value: 'high' })
   await ui.select({ key: 'model:writer', value: 'haiku' })
   await ui.select({ key: 'team', value: 'when-split' })
   await ui.select({ key: 'escalation', value: 'on' })

@@ -1,7 +1,7 @@
 ---
 name: designer
 description: Use to build or refine user interface: a screen, a component, a layout, a visual polish pass. It works within the project's existing components and styles.
-model: sonnet
+model: fable
 effort: medium
 ---
 

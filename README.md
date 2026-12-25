@@ -12,9 +12,10 @@ terminal.
 
 ## What you get
 
-- **Ten role agents.** Claude can hand work to a spec-writer, a planner,
-  an executor, a code reviewer, a test engineer, a writer, a debugger, a
-  security reviewer, a designer and an investigator. Each has its own
+- **Ten role agents.** Claude can hand work to a spec-writer, an
+  implementation-plan-writer, an executor, a code reviewer, a test
+  engineer, a writer, a debugger, a security reviewer, a designer and an
+  investigator. Each has its own
   instructions and its own level. The investigator reads the code and the
   documents around a request and reports what it finds. It changes no
   file.
@@ -29,8 +30,8 @@ terminal.
   passing. How much it asks is the `questions` setting.
 - **Three stages.** When Claude uses its team, work goes in three stages,
   each at its own level. As shipped, the spec-writer writes the feature
-  spec on Fable, the planner turns it into an implementation plan on Opus,
-  and the executor builds from the plan on Sonnet. Where something is open,
+  spec on Fable, the implementation-plan-writer turns it into an
+  implementation plan on Opus, and the executor builds from the plan on Sonnet. Where something is open,
   Claude settles it with you first. A small job skips the stages it does
   not need. The spec and the plan are written as files in your project.
 - **A plan as the record.** Claude keeps the plan file as the record of
@@ -38,9 +39,9 @@ terminal.
 - **A progress view** for the plan under way. You open it when you want
   to see it.
 - **A row above the prompt** that shows the profile in use:
-  `tune: build · exec sonnet/med · review opus/med`. While a plan is
+  `tune: build · exec sonnet/high · review sonnet/high`. While a plan is
   tracked, it also shows how many tasks are done:
-  `tune: build · 3/7 tasks · exec sonnet/med · review opus/med`.
+  `tune: build · 3/7 tasks · exec sonnet/high · review sonnet/high`.
 - **A panel** to change any of it, which you open when you want it and
   close when you are done: type `/tune`.
 
@@ -55,14 +56,14 @@ A profile is a named set of levels and rules. Tune ships one, `build`:
 | -- | -- | -- |
 | You (the main conversation, recommended) | fable | high |
 | spec-writer | fable | high |
-| planner | opus | high |
-| executor | sonnet | medium |
-| code-reviewer | opus | medium |
+| implementation-plan-writer | opus | high |
+| executor | sonnet | high |
+| code-reviewer | sonnet | high |
 | test-engineer | sonnet | medium |
 | writer | haiku | high |
 | debugger | sonnet | high |
-| security-reviewer | opus | medium |
-| designer | sonnet | medium |
+| security-reviewer | opus | xhigh |
+| designer | fable | medium |
 | investigator | sonnet | high |
 
 Tune sets the levels of the ten agents. It cannot set the level of the
@@ -185,7 +186,7 @@ All tasks   ███████░░░░░░░   1 of 3 done · 3 of 6 s
 
 ✓ 1 Read the file              2/2   1m00s
 ▶ 2 Write the rows   ██░░░░░   1/3   0m40s   ~50s left
-     executor sonnet / medium
+     executor sonnet / high
 · 3 Tests                      0/1
 ```
 
@@ -290,6 +291,14 @@ are kept through an update.
 Version 0.3.0 adds the spec-writer, on Fable, to your own profiles as
 well. Its row is marked `new` in the panel.
 
+Version 0.4.0 renames the planner to implementation-plan-writer. A level
+you set for the planner is kept under the new name, and
+`/tune set planner …` still works.
+
+It also changes four shipped levels (executor, code-reviewer,
+security-reviewer, designer). A profile you changed keeps your values;
+`reset to shipped` takes the new ones.
+
 ## Remove
 
 ```
@@ -308,9 +317,10 @@ it to remove them too.
   and some plans or versions do not load it. The ten agents, the
   `tune:shape` skill and the ticking of boxes still work at the shipped
   levels. The working rules, the progress view and the panel are missing.
-- **Claude cannot start the spec-writer.** `spec-writer` runs on Fable. If
-  your Claude plan does not include Fable, choose another model for it in
-  the panel, or type `/tune set spec-writer model opus`.
+- **Claude cannot start the spec-writer or the designer.** `spec-writer`
+  and `designer` run on Fable. If your Claude plan does not include Fable,
+  choose another model for them in the panel, or type
+  `/tune set spec-writer model opus` and `/tune set designer model opus`.
 - **The row says `tune: not loaded`.** The plugin's own files could not
   be read. Reinstall it.
 - **The panel says your own profiles could not be read.** Tune is using
@@ -353,7 +363,7 @@ node scripts/check.mjs           # the agent files, the skill and the shipped pr
   name, model, effort and description. It checks that the agents that
   only read carry `disallowedTools: Write, Edit` and that no other agent
   does, that only the agents that tick boxes carry the ticking line, and
-  that the planner carries the plan format line. It checks the length of
+  that the implementation-plan-writer carries the plan format line. It checks the length of
   each prompt and of the skill, and that the skill hands a spec to the
   spec-writer and says to settle its open questions before planning. It
   checks that the ticking agents in `plan.ts` are the ones in
@@ -366,7 +376,8 @@ node scripts/check.mjs           # the agent files, the skill and the shipped pr
   new shape when it is read: a setting or agent it lacks takes the
   shipped value and is marked `new` in the panel. So a profile saved
   before 0.3.0 gains the spec-writer at the shipped level, and its row is
-  marked `new`.
+  marked `new`. A renamed agent is the exception: `RENAMED` in
+  `profile.ts` moves its stored level to the new name.
 
 ## Licence
 

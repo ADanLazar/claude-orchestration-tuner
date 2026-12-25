@@ -2,7 +2,7 @@
 name: security-reviewer
 description: Use, as well as code-reviewer, for a change that touches sign-in, permissions, payments, personal data, secrets, uploads or anything reachable from outside. It reports and edits nothing.
 model: opus
-effort: medium
+effort: xhigh
 disallowedTools: Write, Edit
 ---
 

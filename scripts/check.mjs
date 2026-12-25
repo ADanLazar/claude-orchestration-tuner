@@ -24,7 +24,7 @@ const FORBIDDEN = /\bDan\b|\bomc\b|oh-my-?claude/i
 const HEADER_KEYS = new Set(['name', 'description', 'model', 'effort', 'disallowedTools'])
 // Personas that report and must never edit.
 const READ_ONLY = new Set(['code-reviewer', 'security-reviewer', 'investigator'])
-// Personas that edit and tick a plan's boxes as they go; the planner writes the plan so it can be ticked.
+// Personas that edit and tick a plan's boxes as they go; the implementation-plan-writer writes the plan so it can be ticked.
 const TICKERS = ['executor', 'test-engineer', 'writer', 'debugger', 'designer']
 const TICK_START = "- If your task is in a plan file, tick each step's box"
 const TICK_RETRY = 'If an edit fails because the file changed, read it again and retry.'
@@ -136,7 +136,7 @@ for (const name of files) {
   } else if (!TICKERS.includes(role) && ticks) {
     fault(file, 'only a persona that edits carries the tick line')
   }
-  if (role === 'planner' && !bodyLines.includes(PLAN_FORMAT)) {
+  if (role === 'implementation-plan-writer' && !bodyLines.includes(PLAN_FORMAT)) {
     fault(file, 'the plan format line is missing')
   }
   if (agent.body.length === 0) {

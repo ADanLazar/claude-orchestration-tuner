@@ -9,14 +9,14 @@ export const BUILD: Profile = {
   team: 'when-split',
   roles: {
     'spec-writer': { model: 'fable', effort: 'high' },
-    planner: { model: 'opus', effort: 'high' },
-    executor: { model: 'sonnet', effort: 'medium' },
-    'code-reviewer': { model: 'opus', effort: 'medium' },
+    'implementation-plan-writer': { model: 'opus', effort: 'high' },
+    executor: { model: 'sonnet', effort: 'high' },
+    'code-reviewer': { model: 'sonnet', effort: 'high' },
     'test-engineer': { model: 'sonnet', effort: 'medium' },
     writer: { model: 'haiku', effort: 'high' },
     debugger: { model: 'sonnet', effort: 'high' },
-    'security-reviewer': { model: 'opus', effort: 'medium' },
-    designer: { model: 'sonnet', effort: 'medium' },
+    'security-reviewer': { model: 'opus', effort: 'xhigh' },
+    designer: { model: 'fable', effort: 'medium' },
     investigator: { model: 'sonnet', effort: 'high' },
   },
   escalation: true,
@@ -33,6 +33,14 @@ export const BUILD: Profile = {
 
 /** A deep copy, so a test can change one without touching the next test's. */
 export const copy = <T>(value: T): T => (value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T))
+
+/** A profile's roles as 0.3.0 and earlier stored them: under `planner`, in the same place. */
+export const asSavedBefore = (profile: Profile): any => ({
+  ...copy(profile),
+  roles: Object.fromEntries(
+    Object.entries(copy(profile.roles)).map(([role, level]) => [role === 'implementation-plan-writer' ? 'planner' : role, level]),
+  ),
+})
 
 /** The message a call throws, or '' when it does not throw. */
 export function failure(call: () => unknown): string {

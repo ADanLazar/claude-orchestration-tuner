@@ -28,7 +28,9 @@ export const QUESTIONS: readonly string[] = ['when-unclear', 'always', 'never']
 export const REPORTS: readonly string[] = ['each-milestone', 'each-task', 'on-request']
 export const GOALS: readonly string[] = ['correct', 'time', 'tokens']
 // The roles that do a stage of the work, and the word the panel and `/tune show` tag them with.
-export const STAGES: Record<string, string> = { 'spec-writer': 'spec', planner: 'plan', executor: 'build' }
+export const STAGES: Record<string, string> = { 'spec-writer': 'spec', 'implementation-plan-writer': 'plan', executor: 'build' }
+// Names a role had before. A level stored or typed under one of them is the role's level.
+export const RENAMED: Record<string, string> = { planner: 'implementation-plan-writer' }
 
 export const NAME_RE = /^[a-z][a-z0-9-]{0,31}$/
 const ROLE_RE = /^[a-z][a-z0-9-]*$/
@@ -194,6 +196,7 @@ export function setDial(profile: Profile, path: string, value: string): Profile 
  * A profile written by another version, brought to the shipped profile's
  * shape: a dial or role it lacks takes the shipped value, and one the
  * shipped profile no longer has is dropped. `filled` names what was taken.
+ * A role stored under a name it had before keeps that level, and is not filled.
  */
 export function fill(data: unknown, shipped: Profile): { profile: Profile; filled: string[] } {
   if (!isObject(data)) {
@@ -216,8 +219,11 @@ export function fill(data: unknown, shipped: Profile): { profile: Profile; fille
   const stored = isObject(data.roles) ? data.roles : {}
   const roles: Record<string, unknown> = {}
   for (const role of Object.keys(shipped.roles)) {
-    if (Object.prototype.hasOwnProperty.call(stored, role)) {
-      roles[role] = stored[role]
+    const key = [role, ...Object.keys(RENAMED).filter(old => RENAMED[old] === role)].find(name =>
+      Object.prototype.hasOwnProperty.call(stored, name),
+    )
+    if (key !== undefined) {
+      roles[role] = stored[key]
     } else {
       roles[role] = shipped.roles[role]
       filled.push(`roles.${role}`)

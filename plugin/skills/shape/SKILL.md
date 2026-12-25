@@ -33,5 +33,5 @@ Settle what the person wants before you build, with as few questions as the requ
 
 - Stop asking once you can state what the thing is for, what done looks like, what is out of scope, and your approach.
 - State those four and get a yes.
-- Then, for a job whose spec would not fit in a short message to the planner, send `tune:spec-writer` with what was settled, who settled each point, any approach set aside, and where to write the spec. For a smaller job, plan or build.
+- Then, for a job whose spec would not fit in a short message to the implementation-plan-writer, send `tune:spec-writer` with what was settled, who settled each point, any approach set aside, and where to write the spec. For a smaller job, plan or build.
 - Settle the open questions it hands back with the person before planning.

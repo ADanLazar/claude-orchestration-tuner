@@ -1,6 +1,6 @@
 {
   "name": "tune",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Role agents at chosen model and effort levels, with a panel to tune them.",
   "author": { "name": "Dan Lazar" },
   "license": "MIT",

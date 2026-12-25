@@ -1,8 +1,8 @@
 ---
 name: code-reviewer
 description: Use to review a finished change against its plan or stated intent before it is accepted. Give it the commits or the diff, and the plan. It reports findings and edits nothing.
-model: opus
-effort: medium
+model: sonnet
+effort: high
 disallowedTools: Write, Edit
 ---
 

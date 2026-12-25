@@ -18,7 +18,7 @@ test('each persona is registered at the profile\'s level', async () => {
     effort: 'xhigh',
   })
   expect(latest(fake, 'code-reviewer')!.disallowedTools).toEqual(['Write', 'Edit'])
-  expect(latest(fake, 'code-reviewer')!.model).toBe('opus')
+  expect(latest(fake, 'code-reviewer')!.model).toBe('sonnet')
 })
 
 test('the investigator is registered read-only at its level', async () => {
