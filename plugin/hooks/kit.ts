@@ -8,6 +8,7 @@ export const BUILD: Profile = {
   main: { model: 'fable', effort: 'high' },
   team: 'when-split',
   roles: {
+    'spec-writer': { model: 'fable', effort: 'high' },
     planner: { model: 'opus', effort: 'high' },
     executor: { model: 'sonnet', effort: 'medium' },
     'code-reviewer': { model: 'opus', effort: 'medium' },

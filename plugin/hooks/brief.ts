@@ -2,7 +2,7 @@
 // Each dial value maps to a sentence or two.
 import type { Profile } from './profile'
 
-export const MAX_CHARS = 4500
+export const MAX_CHARS = 5000
 
 /** Goes in front of the brief in the system prompt; not part of its limit. */
 export const GUARD =
@@ -39,6 +39,12 @@ const HEADING = 'When you use a team:'
 const DECISIONS =
   'You make the decisions: architecture, acceptance criteria, order of work. The planner turns ' +
   'them into a plan file, and implementers work from that file.'
+// In place of DECISIONS when the profile has a spec-writer.
+const STAGES =
+  'You make the decisions, with the person where they are theirs: architecture, acceptance ' +
+  'criteria, order of work. The work then goes in three stages: tune:spec-writer writes the ' +
+  'feature spec, tune:planner turns the spec into an implementation plan, and implementers build ' +
+  'from that plan. Skip a stage the job does not need.'
 // A specialist is named with the kind of work it is for, not in the general list.
 const SPECIALISTS: Record<string, string> = {
   investigator: 'tune:investigator to read the code and documents around a request before it is shaped or planned',
@@ -138,7 +144,7 @@ function reviewBullet(profile: Profile, areas: string): string {
 
 function teamList(profile: Profile): string {
   const areas = profile.start_higher.join(', ')
-  const bullets = [DECISIONS, rolesBullet(profile)]
+  const bullets = ['spec-writer' in profile.roles ? STAGES : DECISIONS, rolesBullet(profile)]
   if (profile.escalation) {
     bullets.push(ESCALATE + (areas === '' ? '' : ` Start one level up where a mistake is expensive: ${areas}.`))
   }

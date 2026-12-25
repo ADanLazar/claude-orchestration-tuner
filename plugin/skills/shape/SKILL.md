@@ -31,4 +31,5 @@ Settle what the person wants before you build, with as few questions as the requ
 ## Stop
 
 - Stop asking once you can state what the thing is for, what done looks like, what is out of scope, and your approach.
-- State those four, get a yes, then plan or build.
+- State those four and get a yes.
+- Then, for a job that needs a written spec, send `tune:spec-writer` with what was settled and where to write it. For a small job, plan or build.

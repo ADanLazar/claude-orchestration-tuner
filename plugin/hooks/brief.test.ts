@@ -12,8 +12,8 @@ const SHIPPED = [
   'Decide first whether the job needs a team. Use subagents when the work splits into independent pieces that can run in parallel, or needs more reading than is worth holding in your own context. Do a small job, or one where each step depends on the last, yourself. Stay available to the person while agents run.',
   '',
   'When you use a team:',
-  '- You make the decisions: architecture, acceptance criteria, order of work. The planner turns them into a plan file, and implementers work from that file.',
-  '- Use the role agents: tune:planner, tune:executor, tune:code-reviewer, tune:test-engineer, tune:writer. Use tune:investigator to read the code and documents around a request before it is shaped or planned, tune:debugger for a failure whose cause is not known, tune:security-reviewer for a change that touches sign-in, permissions, payments or personal data, and tune:designer for user interface work. Each carries its own model and effort. Do not pass a model or an effort when you launch one, except to escalate.',
+  '- You make the decisions, with the person where they are theirs: architecture, acceptance criteria, order of work. The work then goes in three stages: tune:spec-writer writes the feature spec, tune:planner turns the spec into an implementation plan, and implementers build from that plan. Skip a stage the job does not need.',
+  '- Use the role agents: tune:spec-writer, tune:planner, tune:executor, tune:code-reviewer, tune:test-engineer, tune:writer. Use tune:investigator to read the code and documents around a request before it is shaped or planned, tune:debugger for a failure whose cause is not known, tune:security-reviewer for a change that touches sign-in, permissions, payments or personal data, and tune:designer for user interface work. Each carries its own model and effort. Do not pass a model or an effort when you launch one, except to escalate.',
   '- Escalate on failure: if a piece fails its tests or its review, redo it one effort level up, then one model up. Start one level up where a mistake is expensive: sign-in, permissions, payments, data migrations.',
   '- Give each task in the plan to a fresh agent, and keep tasks small enough to finish in one run. Do not hand new work to an agent that has already finished a task.',
   "- Review at each milestone, and after each task in the areas named above. Reviewers check the diff against the plan, not the implementer's summary.",
@@ -32,7 +32,7 @@ const SHIPPED = [
 
 test('the shipped profile renders the approved words', () => {
   expect(render(BUILD)).toBe(SHIPPED)
-  expect(SHIPPED.length).toBe(3370)
+  expect(SHIPPED.length).toBe(3558)
 })
 
 test('questions: always and never each have their paragraph', () => {
@@ -69,9 +69,41 @@ test('a profile without the investigator does not name it', () => {
   expect(render(profile)).not.toContain('tune:investigator')
 })
 
+test('a profile without the spec-writer keeps the old first bullet', () => {
+  const profile = copy(BUILD)
+  delete profile.roles['spec-writer']
+  const text = render(profile)
+
+  expect(text).toContain(
+    '- You make the decisions: architecture, acceptance criteria, order of work. The planner turns them into a plan file, and implementers work from that file.\n',
+  )
+  expect(text).not.toContain('tune:spec-writer')
+})
+
+// What 0.2.0 rendered for the shipped profile, by questions and reports.
+const WAS: [string, string, number][] = [
+  ['when-unclear', 'each-milestone', 3370],
+  ['when-unclear', 'each-task', 3374],
+  ['when-unclear', 'on-request', 3291],
+  ['always', 'each-milestone', 3196],
+  ['always', 'each-task', 3200],
+  ['always', 'on-request', 3117],
+  ['never', 'each-milestone', 3119],
+  ['never', 'each-task', 3123],
+  ['never', 'on-request', 3040],
+]
+
 test('a brief that fitted the old limit fits the new one', () => {
-  expect(MAX_CHARS).toBe(4500)
-  expect(render({ ...copy(BUILD), notes: 'x'.repeat(921) }).length).toBe(4293)
+  expect(MAX_CHARS).toBe(5000)
+  for (const [questions, reports, was] of WAS) {
+    // Notes are a paragraph of their own, so they cost two characters more than they hold.
+    const full = { ...copy(BUILD), questions, reports, notes: 'x'.repeat(4500 - was - 2) }
+    const before = copy(full)
+    delete before.roles['spec-writer']
+
+    expect(render(before).length).toBe(4500)
+    expect(render(full).length <= MAX_CHARS).toBe(true)
+  }
 })
 
 test('team never drops the team list', () => {

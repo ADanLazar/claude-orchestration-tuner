@@ -183,6 +183,17 @@ test('a profile saved by 0.1.0 gains the investigator and the two dials', async 
   expect(world.filled.fast).toEqual(['questions', 'reports', 'roles.investigator'])
 })
 
+test('a profile saved by 0.2.0 gains the spec-writer', async () => {
+  const older: any = copy(FAST)
+  delete older.roles['spec-writer']
+  const world = await load(makeIo({ profiles: { fast: older } }).io)
+  const roles = get(world, 'fast').roles
+
+  expect(roles['spec-writer']).toEqual({ model: 'fable', effort: 'high' })
+  expect(Object.keys(roles)[0]).toBe('spec-writer')
+  expect(world.filled.fast).toEqual(['roles.spec-writer'])
+})
+
 test('the profile in force is gone', async () => {
   const world = await load(makeIo({ inForce: 'fast' }).io)
 
