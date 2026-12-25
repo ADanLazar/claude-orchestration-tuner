@@ -27,11 +27,12 @@ terminal.
   says what it understood and starts. It uses its `tune:shape` skill for
   this, and sends the investigator to read an area too large to read in
   passing. How much it asks is the `questions` setting.
-- **Three stages.** Work goes in three stages, each at its own level. As
-  shipped, the spec-writer writes the feature spec on Fable, the planner
-  turns it into an implementation plan on Opus, and the executor builds
-  from the plan on Sonnet. Claude settles what is wanted with you first.
-  A small job skips the stages it does not need.
+- **Three stages.** When Claude uses its team, work goes in three stages,
+  each at its own level. As shipped, the spec-writer writes the feature
+  spec on Fable, the planner turns it into an implementation plan on Opus,
+  and the executor builds from the plan on Sonnet. Where something is open,
+  Claude settles it with you first. A small job skips the stages it does
+  not need. The spec and the plan are written as files in your project.
 - **A plan as the record.** Claude keeps the plan file as the record of
   progress, and reports at each milestone.
 - **A progress view** for the plan under way. You open it when you want
@@ -244,9 +245,10 @@ The desktop app has not been tried with the progress view.
 ## What it does not do
 
 - It sends nothing anywhere and keeps no record of what you do.
-- Apart from ticking the boxes in a plan file, it changes no file of
-  yours. Your own profiles are kept in one file in Claude Code's own
-  storage for plugins (see "Remove").
+- Apart from the spec and the plan its agents write, and the boxes they
+  tick in a plan, it changes no file of yours on its own account. Your own
+  profiles are kept in one file in Claude Code's own storage for plugins
+  (see "Remove").
 - Progress is held for the session only (see Progress). The plan's path
   and the tracker item are shown in the view. They are not written into
   the plan or into the tracker.
@@ -282,6 +284,9 @@ itself. The desktop app's Plugins screen should offer the same update;
 that has not been checked. Your own profiles and your choice of profile
 are kept through an update.
 
+Version 0.3.0 adds the spec-writer, on Fable, to your own profiles as
+well. Its row is marked `new` in the panel.
+
 ## Remove
 
 ```
@@ -300,8 +305,9 @@ it to remove them too.
   and some plans or versions do not load it. The ten agents, the
   `tune:shape` skill and the ticking of boxes still work at the shipped
   levels. The working rules, the progress view and the panel are missing.
-- **Your Claude plan does not include Fable.** `spec-writer` runs on
-  Fable. Choose another model for it in the panel.
+- **Claude cannot start the spec-writer.** `spec-writer` runs on Fable. If
+  your Claude plan does not include Fable, choose another model for it in
+  the panel, or type `/tune set spec-writer model opus`.
 - **The row says `tune: not loaded`.** The plugin's own files could not
   be read. Reinstall it.
 - **The panel says your own profiles could not be read.** Tune is using

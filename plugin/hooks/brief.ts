@@ -39,12 +39,15 @@ const HEADING = 'When you use a team:'
 const DECISIONS =
   'You make the decisions: architecture, acceptance criteria, order of work. The planner turns ' +
   'them into a plan file, and implementers work from that file.'
-// In place of DECISIONS when the profile has a spec-writer.
-const STAGES =
-  'You make the decisions, with the person where they are theirs: architecture, acceptance ' +
-  'criteria, order of work. The work then goes in three stages: tune:spec-writer writes the ' +
-  'feature spec, tune:planner turns the spec into an implementation plan, and implementers build ' +
-  'from that plan. Skip a stage the job does not need.'
+// In place of DECISIONS when the profile has a spec-writer. Where Claude asks nothing, the
+// decisions are not shared with the person.
+const threeStages = (asks: boolean): string =>
+  `You make the decisions${asks ? ', with the person where they are theirs' : ''}: architecture, ` +
+  'acceptance criteria, order of work. The work then goes in three stages: tune:spec-writer ' +
+  'writes the feature spec, tune:planner turns the spec into an implementation plan, and ' +
+  'implementers build from that plan. Skip the spec when what was settled fits in your message ' +
+  'to the planner, and any stage the job does not need. Settle the open questions a spec hands ' +
+  'back before the plan is written.'
 // A specialist is named with the kind of work it is for, not in the general list.
 const SPECIALISTS: Record<string, string> = {
   investigator: 'tune:investigator to read the code and documents around a request before it is shaped or planned',
@@ -144,7 +147,8 @@ function reviewBullet(profile: Profile, areas: string): string {
 
 function teamList(profile: Profile): string {
   const areas = profile.start_higher.join(', ')
-  const bullets = ['spec-writer' in profile.roles ? STAGES : DECISIONS, rolesBullet(profile)]
+  const first = 'spec-writer' in profile.roles ? threeStages(profile.questions !== 'never') : DECISIONS
+  const bullets = [first, rolesBullet(profile)]
   if (profile.escalation) {
     bullets.push(ESCALATE + (areas === '' ? '' : ` Start one level up where a mistake is expensive: ${areas}.`))
   }

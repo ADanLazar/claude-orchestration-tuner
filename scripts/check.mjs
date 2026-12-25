@@ -123,6 +123,9 @@ for (const name of files) {
   if (READ_ONLY.has(role) && agent.keys.disallowedTools !== 'Write, Edit') {
     fault(file, 'a persona that only reads must carry "disallowedTools: Write, Edit"')
   }
+  if (!READ_ONLY.has(role) && agent.keys.disallowedTools !== undefined) {
+    fault(file, 'only a persona that reads carries disallowedTools')
+  }
   const bodyLines = agent.body.split('\n')
   const tickLine = bodyLines.find(line => line.startsWith(TICK_START))
   const ticks = tickLine !== undefined
@@ -160,6 +163,12 @@ if (skill === undefined) {
     fault(skillFile, 'no text after the header')
   } else if (skill.body.length > SKILL_LIMIT) {
     fault(skillFile, `the text is ${skill.body.length} characters; the limit is ${SKILL_LIMIT}`)
+  }
+  if (!skill.body.includes('tune:spec-writer')) {
+    fault(skillFile, 'the skill must hand a spec to tune:spec-writer')
+  }
+  if (!skill.body.includes('before planning')) {
+    fault(skillFile, "the skill must say to settle the spec's open questions before planning")
   }
 }
 

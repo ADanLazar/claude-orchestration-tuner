@@ -1217,7 +1217,8 @@ export const register: Register = on => {
               value={level.effort}
               onSelect={set(`roles.${role}.effort`, level.effort)}
             />
-            {STAGES[role] !== undefined && <Text dimColor> {STAGES[role]}</Text>}
+            {/* A full model id already fills the row, so it gets no tag. */}
+            {STAGES[role] !== undefined && MODELS.includes(level.model) && <Text dimColor> {STAGES[role]}</Text>}
           </Box>
         ))}
         {filled.length > 0 && (

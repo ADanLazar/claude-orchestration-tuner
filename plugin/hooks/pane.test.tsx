@@ -174,6 +174,20 @@ test('the three stage agents come first and are tagged', async ($, on) => {
   await ui.unmount()
 })
 
+test('a row with a full model id carries no stage tag', async ($, on) => {
+  const own = copy(FAST)
+  own.roles.executor = { model: 'claude-sonnet-5-5', effort: 'medium' }
+  fake(on, makeIo({ profiles: { fast: own }, inForce: 'fast' }))
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const rows = await personaRows(ui)
+
+  expect(rows[2]).toMatch(/^executor\s+.*claude-sonnet-5-5.*medium/)
+  expect(rows[2]).not.toMatch(/\bbuild\s*$/)
+  expect(rows[1]).toMatch(/^planner\s+.*\bplan\s*$/)
+  await ui.unmount()
+})
+
 test('the spec-writer\'s row is marked new on a profile saved by 0.2.0', async ($, on) => {
   const older: any = copy(FAST)
   delete older.roles['spec-writer']

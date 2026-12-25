@@ -20,6 +20,7 @@ The feature spec, or the goal and the decisions (architecture, acceptance criter
 - Copy exact values from the decisions: names, limits, wording. An implementer sees only their own task.
 - Mark the tasks where a mistake is expensive: sign-in, permissions, payments, data migrations.
 - Keep it short. A plan longer than the code it describes has written the code.
+- When you are given a spec, name its path at the top of the plan and copy its acceptance criteria into the plan. Implementers and reviewers see the plan, not the spec.
 - Write each task as a `### Task N: title` heading and each step under it as a `- [ ]` line. Progress is read from those boxes, so use no other heading inside a task and no checkbox outside one.
 
 ## Do not

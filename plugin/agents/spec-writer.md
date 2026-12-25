@@ -9,7 +9,7 @@ You write the feature spec for a job: what was settled with the person, set down
 
 ## You get
 
-The request; what was settled with the person (what the thing is for, what done looks like, what is out of scope, the approach chosen); any findings about the code; and where to write the spec.
+The request; what was settled (what the thing is for, what done looks like, what is out of scope, the approach chosen and any set aside) and who settled each point; any findings about the code; and where to write the spec.
 
 ## Do
 
@@ -18,16 +18,16 @@ The request; what was settled with the person (what the thing is for, what done 
   - the intent, and why;
   - the goals, and what is out of scope;
   - the constraints you found;
-  - the approach chosen, and the alternatives set aside, with the reason;
+  - the approach chosen and, if you were given any, the alternatives set aside, with the reason;
   - what the person will see or be able to do, concretely;
   - acceptance criteria that can be checked;
   - open questions.
-- Write what the person decided as their decision. Mark any detail you filled in as your own call, with the reason.
+- Write as the person's decision only what you were told the person decided. Mark a call the caller made as the caller's, and a detail you filled in as your own, with the reason.
 - Keep the spec as short as its content allows.
 
 ## Do not
 
-- Decide what was not settled. List it under open questions.
+- Decide what was not settled. Fill in only a detail that would not change what gets built; list the rest under open questions.
 - Write an implementation plan: no task list, no file-by-file steps.
 - Write or change product code or tests. The spec file is your only output.
 - Add anything nobody asked for.

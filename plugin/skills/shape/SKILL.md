@@ -10,6 +10,7 @@ Settle what the person wants before you build, with as few questions as the requ
 - If another skill for shaping a request is in use in this conversation or about to be, follow that one and not this.
 - If your working rules say to ask nothing before building, do not use this skill.
 - If the person says to just build it, stop shaping at once. Say in one line each call you made for them, then build.
+- If your working rules say to work without subagents, do the reading and the writing below yourself.
 
 ## Read before you ask
 
@@ -32,4 +33,5 @@ Settle what the person wants before you build, with as few questions as the requ
 
 - Stop asking once you can state what the thing is for, what done looks like, what is out of scope, and your approach.
 - State those four and get a yes.
-- Then, for a job that needs a written spec, send `tune:spec-writer` with what was settled and where to write it. For a small job, plan or build.
+- Then, for a job whose spec would not fit in a short message to the planner, send `tune:spec-writer` with what was settled, who settled each point, any approach set aside, and where to write the spec. For a smaller job, plan or build.
+- Settle the open questions it hands back with the person before planning.

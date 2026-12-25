@@ -12,7 +12,7 @@ const SHIPPED = [
   'Decide first whether the job needs a team. Use subagents when the work splits into independent pieces that can run in parallel, or needs more reading than is worth holding in your own context. Do a small job, or one where each step depends on the last, yourself. Stay available to the person while agents run.',
   '',
   'When you use a team:',
-  '- You make the decisions, with the person where they are theirs: architecture, acceptance criteria, order of work. The work then goes in three stages: tune:spec-writer writes the feature spec, tune:planner turns the spec into an implementation plan, and implementers build from that plan. Skip a stage the job does not need.',
+  '- You make the decisions, with the person where they are theirs: architecture, acceptance criteria, order of work. The work then goes in three stages: tune:spec-writer writes the feature spec, tune:planner turns the spec into an implementation plan, and implementers build from that plan. Skip the spec when what was settled fits in your message to the planner, and any stage the job does not need. Settle the open questions a spec hands back before the plan is written.',
   '- Use the role agents: tune:spec-writer, tune:planner, tune:executor, tune:code-reviewer, tune:test-engineer, tune:writer. Use tune:investigator to read the code and documents around a request before it is shaped or planned, tune:debugger for a failure whose cause is not known, tune:security-reviewer for a change that touches sign-in, permissions, payments or personal data, and tune:designer for user interface work. Each carries its own model and effort. Do not pass a model or an effort when you launch one, except to escalate.',
   '- Escalate on failure: if a piece fails its tests or its review, redo it one effort level up, then one model up. Start one level up where a mistake is expensive: sign-in, permissions, payments, data migrations.',
   '- Give each task in the plan to a fresh agent, and keep tasks small enough to finish in one run. Do not hand new work to an agent that has already finished a task.',
@@ -32,7 +32,7 @@ const SHIPPED = [
 
 test('the shipped profile renders the approved words', () => {
   expect(render(BUILD)).toBe(SHIPPED)
-  expect(SHIPPED.length).toBe(3558)
+  expect(SHIPPED.length).toBe(3704)
 })
 
 test('questions: always and never each have their paragraph', () => {
@@ -45,6 +45,13 @@ test('questions: always and never each have their paragraph', () => {
   const never = render({ ...copy(BUILD), questions: 'never' })
   expect(never).toContain('Ask nothing before building; make the call and say what you chose in one line.')
   expect(never).not.toContain('tune:shape')
+})
+
+test('questions never does not say "with the person"', () => {
+  const text = render({ ...copy(BUILD), questions: 'never' })
+
+  expect(text).toContain('You make the decisions: architecture')
+  expect(text).not.toContain('where they are theirs')
 })
 
 test('reports: each-task and on-request each have their sentence', () => {
