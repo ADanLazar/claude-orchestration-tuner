@@ -148,6 +148,43 @@ test('a full model id is shown as its own option', async ($, on) => {
   await ui.unmount()
 })
 
+/** The persona rows of the levels list, in order, each as one line: what it writes and the two levels picked. */
+async function personaRows(ui: any): Promise<string[]> {
+  const shown = (node: any): string =>
+    typeof node === 'string' ? node : node.type === 'Select' ? String(node.props.value) : (node.children ?? []).map(shown).join('')
+  const boxes: any[] = await ui.findAll({ type: 'Box' })
+
+  return boxes
+    .filter(box => box.children.some((child: any) => String(child.props?.key).startsWith('model:')))
+    .map(box => box.children.map(shown).join(' '))
+}
+
+test('the three stage agents come first and are tagged', async ($, on) => {
+  fake(on, makeIo())
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const rows = await personaRows(ui)
+
+  expect(rows.length).toBe(10)
+  expect(rows[0]).toMatch(/^spec-writer\s+.*fable.*high.*\bspec\b/)
+  expect(rows[1]).toMatch(/^planner\s+.*opus.*high.*\bplan\b/)
+  expect(rows[2]).toMatch(/^executor\s+.*sonnet.*medium.*\bbuild\b/)
+  expect(rows.slice(3).filter(row => /\b(spec|plan|build)\s*$/.test(row))).toEqual([])
+  expect((await ui.find({ type: 'Text', text: /^ build$/ }))?.props.dimColor).toBe(true)
+  await ui.unmount()
+})
+
+test('the spec-writer\'s row is marked new on a profile saved by 0.2.0', async ($, on) => {
+  const older: any = copy(FAST)
+  delete older.roles['spec-writer']
+  fake(on, makeIo({ profiles: { fast: older }, inForce: 'fast' }))
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect(await words(ui)).toMatch(/spec-writer\s+new/)
+  await ui.unmount()
+})
+
 test('the investigator\'s row is marked new on a profile saved by 0.1.0', async ($, on) => {
   const older: any = copy(FAST)
   delete older.roles.investigator
@@ -254,6 +291,7 @@ test('/tune with no words opens the panel and says so in one line', async ($, on
   expect(world.opened).toEqual(['tune'])
   expect(world.openArgs[0]!.closeOnEscape).toBe(true)
   expect(world.openArgs[0]!.focus).toBe(true)
+  expect(world.openArgs[0]!.rows).toBe(38)
   const text = answer.text ?? ''
   expect(text).toMatch(/^The Tune panel is open\./)
   expect(text.includes('\n')).toBe(false)

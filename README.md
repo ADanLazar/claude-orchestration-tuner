@@ -1,6 +1,6 @@
 # Tune
 
-Tune is a plugin for Claude Code. It gives Claude a team of nine role
+Tune is a plugin for Claude Code. It gives Claude a team of ten role
 agents, each running at a chosen model and effort, and a short set of
 working rules that say when to use them. It works from the moment it is
 installed, with nothing to set up. When Claude works from a plan, Tune
@@ -12,11 +12,12 @@ terminal.
 
 ## What you get
 
-- **Nine role agents.** Claude can hand work to a planner, an executor,
-  a code reviewer, a test engineer, a writer, a debugger, a security
-  reviewer, a designer and an investigator. Each has its own instructions
-  and its own level. The investigator reads the code and the documents
-  around a request and reports what it finds. It changes no file.
+- **Ten role agents.** Claude can hand work to a spec-writer, a planner,
+  an executor, a code reviewer, a test engineer, a writer, a debugger, a
+  security reviewer, a designer and an investigator. Each has its own
+  instructions and its own level. The investigator reads the code and the
+  documents around a request and reports what it finds. It changes no
+  file.
 - **Working rules.** Claude decides first whether a job needs a team,
   gives each task to a fresh agent, reviews at each milestone, and puts
   correct behaviour ahead of speed and cost.
@@ -26,6 +27,11 @@ terminal.
   says what it understood and starts. It uses its `tune:shape` skill for
   this, and sends the investigator to read an area too large to read in
   passing. How much it asks is the `questions` setting.
+- **Three stages.** Work goes in three stages, each at its own level. As
+  shipped, the spec-writer writes the feature spec on Fable, the planner
+  turns it into an implementation plan on Opus, and the executor builds
+  from the plan on Sonnet. Claude settles what is wanted with you first.
+  A small job skips the stages it does not need.
 - **A plan as the record.** Claude keeps the plan file as the record of
   progress, and reports at each milestone.
 - **A progress view** for the plan under way. You open it when you want
@@ -47,6 +53,7 @@ A profile is a named set of levels and rules. Tune ships one, `build`:
 | Who | Model | Effort |
 | -- | -- | -- |
 | You (the main conversation, recommended) | fable | high |
+| spec-writer | fable | high |
 | planner | opus | high |
 | executor | sonnet | medium |
 | code-reviewer | opus | medium |
@@ -57,7 +64,7 @@ A profile is a named set of levels and rules. Tune ships one, `build`:
 | designer | sonnet | medium |
 | investigator | sonnet | high |
 
-Tune sets the levels of the nine agents. It cannot set the level of the
+Tune sets the levels of the ten agents. It cannot set the level of the
 main conversation: it shows the recommended one, and tells you when you
 are running at another effort (`/effort high` sets it).
 
@@ -93,6 +100,10 @@ Open the panel. Everything in it applies to this computer at once.
 - **Undo your changes to `build`:** press `reset to shipped`.
 - **See the reasons:** `why these levels` shows what each model costs
   compared with Sonnet and what each effort level is for.
+
+The panel lists the three stage agents first and tags them `spec`,
+`plan` and `build`. To change the level of a stage, change the model or
+effort of its agent.
 
 The first time you change `build`, Tune saves the result as your own copy
 of it. Your copy stays as you left it when the plugin is updated. If an
@@ -286,9 +297,11 @@ it to remove them too.
 
 - **There is no row above the prompt and `/tune` is not known.** The
   panel is built on a part of Claude Code that is still in early access,
-  and some plans or versions do not load it. The nine agents, the
+  and some plans or versions do not load it. The ten agents, the
   `tune:shape` skill and the ticking of boxes still work at the shipped
   levels. The working rules, the progress view and the panel are missing.
+- **Your Claude plan does not include Fable.** `spec-writer` runs on
+  Fable. Choose another model for it in the panel.
 - **The row says `tune: not loaded`.** The plugin's own files could not
   be read. Reinstall it.
 - **The panel says your own profiles could not be read.** Tune is using
@@ -314,9 +327,10 @@ claude plugin validate plugin    # what Claude Code will accept
 node scripts/check.mjs           # the agent files, the skill and the shipped profile
 ```
 
-- `plugin/agents/*.md` are the nine agents. Their `model` and `effort`
-  lines must equal `plugin/profiles/build.json`; `check.mjs` fails if
-  they do not. These files are what runs when the mod does not load.
+- `plugin/agents/*.md` are the ten agents, `plugin/agents/spec-writer.md`
+  among them. Their `model` and `effort` lines must equal
+  `plugin/profiles/build.json`; `check.mjs` fails if they do not. These
+  files are what runs when the mod does not load.
 - `plugin/skills/shape/SKILL.md` is the `tune:shape` skill. It is
   checked for its name and description, and for its length.
 - `plugin/hooks/` is the mod: `profile.ts` (the settings and their
@@ -339,7 +353,9 @@ node scripts/check.mjs           # the agent files, the skill and the shipped pr
 - To release: raise `version` in `plugin/.claude-plugin/plugin.json`,
   commit and push. A profile saved by an older version is brought to the
   new shape when it is read: a setting or agent it lacks takes the
-  shipped value and is marked `new` in the panel.
+  shipped value and is marked `new` in the panel. So a profile saved
+  before 0.3.0 gains the spec-writer at the shipped level, and its row is
+  marked `new`.
 
 ## Licence
 

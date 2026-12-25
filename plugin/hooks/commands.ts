@@ -1,5 +1,6 @@
 // `/tune` with words: each command reads or changes profiles and answers in text.
 import { render } from './brief'
+import { STAGES } from './profile'
 import type { Level, Profile } from './profile'
 import { cannotRemove, change, create, get, has, kind, load, names, remove, reset, use } from './store'
 import type { Io, World } from './store'
@@ -67,7 +68,8 @@ function list(world: World): string {
 export function show(profile: Profile): string {
   const rows: [string, string][] = [['you', level(profile.main)]]
   for (const [role, one] of Object.entries(profile.roles)) {
-    rows.push([role, level(one)])
+    const stage = STAGES[role]
+    rows.push([role, stage ? `${level(one)}  (${stage})` : level(one)])
   }
   rows.push(
     ['team', profile.team],

@@ -9,7 +9,7 @@ import { apply } from './apply'
 import { GUARD, render } from './brief'
 import { explain, run } from './commands'
 import { baseName, mdPaths, oneLine, readPlan, relativeTo, resolvePath, touched } from './plan'
-import { EFFORTS, MODELS } from './profile'
+import { EFFORTS, MODELS, STAGES } from './profile'
 import {
   agentEnded,
   agentStarted,
@@ -216,7 +216,7 @@ async function handOver($: any, now: View): Promise<string | null> {
 }
 
 // Enough rows for the whole panel where the terminal shows it above the prompt and not at the side.
-const INLINE_ROWS = 37
+const INLINE_ROWS = 38
 
 // The plan's work under way, or the last: each re-read, and each plan the tool tracks, starts once the
 // one before has applied its result.
@@ -1217,6 +1217,7 @@ export const register: Register = on => {
               value={level.effort}
               onSelect={set(`roles.${role}.effort`, level.effort)}
             />
+            {STAGES[role] !== undefined && <Text dimColor> {STAGES[role]}</Text>}
           </Box>
         ))}
         {filled.length > 0 && (

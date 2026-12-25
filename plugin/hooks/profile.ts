@@ -27,6 +27,8 @@ export const REVIEW: readonly string[] = ['each-task', 'each-milestone']
 export const QUESTIONS: readonly string[] = ['when-unclear', 'always', 'never']
 export const REPORTS: readonly string[] = ['each-milestone', 'each-task', 'on-request']
 export const GOALS: readonly string[] = ['correct', 'time', 'tokens']
+// The roles that do a stage of the work, and the word the panel and `/tune show` tag them with.
+export const STAGES: Record<string, string> = { 'spec-writer': 'spec', planner: 'plan', executor: 'build' }
 
 export const NAME_RE = /^[a-z][a-z0-9-]{0,31}$/
 const ROLE_RE = /^[a-z][a-z0-9-]*$/

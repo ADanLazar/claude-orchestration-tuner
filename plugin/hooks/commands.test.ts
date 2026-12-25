@@ -31,6 +31,14 @@ test('show prints every dial', async () => {
   expect(text).toMatch(/^notes\s+\(none\)$/m)
 })
 
+test('show tags the three stage agents', async () => {
+  const { text } = await run(makeIo().io, ['show'])
+
+  expect(text).toMatch(/^spec-writer\s+fable \/ high  \(spec\)$/m)
+  expect(text).toMatch(/^planner\s+opus \/ high  \(plan\)$/m)
+  expect(text).toMatch(/^executor\s+sonnet \/ medium  \(build\)$/m)
+})
+
 test('set executor effort high changes the level of the profile in force', async () => {
   const fake = makeIo()
   const { text, changed } = await run(fake.io, words('set executor effort high'))
