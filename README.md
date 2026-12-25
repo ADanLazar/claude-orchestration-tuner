@@ -1,6 +1,6 @@
 # Tune
 
-Tune is a plugin for Claude Code. It gives Claude a team of ten role
+Tune is a plugin for Claude Code. It gives Claude a team of eleven role
 agents, each running at a chosen model and effort, and a short set of
 working rules that say when to use them. It works from the moment it is
 installed, with nothing to set up. When Claude works from a plan, Tune
@@ -12,11 +12,13 @@ terminal.
 
 ## What you get
 
-- **Ten role agents.** Claude can hand work to a spec-writer, an
-  implementation-plan-writer, a code-writer, a code reviewer, a test
-  engineer, a writer, a debugger, a security reviewer, a designer and an
-  investigator. Each has its own
-  instructions and its own level. The investigator reads the code and the
+- **Eleven role agents.** Claude can hand work to a feature-shaping
+  agent, a spec-writer, an implementation-plan-writer, a code-writer, a
+  code reviewer, a test engineer, a writer, a debugger, a security
+  reviewer, a designer and an investigator. Each has its own
+  instructions and its own level. The feature-shaping agent researches a
+  feature before its spec is written and keeps the record of what you
+  asked for. The investigator reads the code and the
   documents around a request and reports what it finds. It changes no
   file.
 - **Working rules.** Claude decides first whether a job needs a team,
@@ -28,13 +30,22 @@ terminal.
   says what it understood and starts. It uses its `tune:shape` skill for
   this, and sends the investigator to read an area too large to read in
   passing. How much it asks is the `questions` setting.
-- **Three stages.** When Claude uses its team, work goes in three stages,
-  each at its own level. As shipped, the spec-writer writes the feature
-  spec on Fable, the implementation-plan-writer turns it into an
-  implementation plan on Opus, and the code-writer builds from the plan on
-  Sonnet. Where something is open, Claude settles it with you first. A
-  small job skips the stages it does not need. The spec and the plan are
-  written as files in your project.
+- **Four stages.** When Claude uses its team, work goes in four stages,
+  each at its own level. First comes shaping: Claude settles what is
+  wanted with you, while feature-shaping digs, prepares the questions and
+  keeps a record of what you said, in your words, in a file in your
+  project. Claude asks you the questions, not the agent. Then, as
+  shipped, the spec-writer writes the feature spec on Fable, the
+  implementation-plan-writer turns it into an implementation plan on
+  Opus, and the code-writer builds from the plan on Sonnet. A small job
+  skips the stages it does not need. The spec and the plan are written as
+  files in your project. With `questions` set to `never`, there is no
+  shaping stage.
+- **A record of what you asked for.** There is one file per feature,
+  under `docs/shaping/` unless your project has its own place for such
+  notes. Its entries are dated, and they are added to and never reworded,
+  so you can look back later at what was asked for and who decided what.
+  The spec is written from it and names it.
 - **A plan as the record.** Claude keeps the plan file as the record of
   progress, and reports at each milestone.
 - **A progress view** for the plan under way. You open it when you want
@@ -56,6 +67,7 @@ A profile is a named set of levels and rules. Tune ships one, `build`:
 | Who | Model | Effort |
 | -- | -- | -- |
 | You (the main conversation, recommended) | fable | high |
+| feature-shaping | fable | medium |
 | spec-writer | fable | high |
 | implementation-plan-writer | opus | high |
 | code-writer | sonnet | medium |
@@ -67,7 +79,7 @@ A profile is a named set of levels and rules. Tune ships one, `build`:
 | designer | fable | medium |
 | investigator | sonnet | high |
 
-Tune sets the levels of the ten agents. It cannot set the level of the
+Tune sets the levels of the eleven agents. It cannot set the level of the
 main conversation: it shows the recommended one, and tells you when you
 are running at another effort (`/effort high` sets it).
 
@@ -104,8 +116,8 @@ Open the panel. Everything in it applies to this computer at once.
 - **See the reasons:** `why these levels` shows what each model costs
   compared with Sonnet and what each effort level is for.
 
-The panel lists the three stage agents first and tags them `spec`,
-`plan` and `build`. To change the level of a stage, change the model or
+The panel lists the four stage agents first and tags them `shape`,
+`spec`, `plan` and `build`. To change the level of a stage, change the model or
 effort of its agent. A row whose model was typed as a full model name
 with `/tune set`, and not picked from the list, shows no tag;
 `/tune show` tags it all the same. A row too long for the panel shows no
@@ -250,9 +262,9 @@ The desktop app has not been tried with the progress view.
 ## What it does not do
 
 - It sends nothing anywhere and keeps no record of what you do.
-- Apart from the spec and the plan its agents write, and the boxes that
-  Claude and its agents tick in a plan, it changes no file of yours on
-  its own account. Your own
+- Apart from the shaping record, the spec and the plan its agents write,
+  and the boxes that Claude and its agents tick in a plan, it changes no
+  file of yours on its own account. Your own
   profiles are kept in one file in Claude Code's own storage for plugins
   (see "Remove").
 - Progress is held for the session only (see Progress). The plan's path
@@ -300,6 +312,9 @@ it the agents are now called implementation-plan-writer and code-writer.
 Version 0.3.0 adds the spec-writer, on Fable, to your own profiles as
 well. Its row is marked `new` in the panel.
 
+Version 0.4.0 adds feature-shaping, on Fable, to your own profiles as
+well. Its row is marked `new` in the panel.
+
 Version 0.4.0 renames the planner to implementation-plan-writer and the
 executor to code-writer. A level you set for either is kept under the new
 name, and `/tune set planner …` and `/tune set executor …` still work.
@@ -325,13 +340,14 @@ it to remove them too.
 
 - **There is no row above the prompt and `/tune` is not known.** The
   panel is built on a part of Claude Code that is still in early access,
-  and some plans or versions do not load it. The ten agents, the
+  and some plans or versions do not load it. The eleven agents, the
   `tune:shape` skill and the ticking of boxes still work at the shipped
   levels. The working rules, the progress view and the panel are missing.
-- **Claude cannot start the spec-writer or the designer.** `spec-writer`
-  and `designer` run on Fable. If your Claude plan does not include Fable,
-  choose another model for them in the panel, or type
-  `/tune set spec-writer model opus` and `/tune set designer model opus`.
+- **Claude cannot start feature-shaping, the spec-writer or the
+  designer.** As shipped, `feature-shaping`, `spec-writer` and `designer`
+  run on Fable. If your Claude plan does not include Fable, choose another
+  model for them in the panel, or type `/tune set <agent> model opus` for
+  each, for example `/tune set feature-shaping model opus`.
 - **The row says `tune: not loaded`.** The plugin's own files could not
   be read. Reinstall it.
 - **The panel says your own profiles could not be read.** Tune is using
@@ -357,8 +373,8 @@ claude plugin validate plugin    # what Claude Code will accept
 node scripts/check.mjs           # the agent files, the skill and the shipped profile
 ```
 
-- `plugin/agents/*.md` are the ten agents, `plugin/agents/spec-writer.md`
-  among them. Their `model` and `effort` lines must equal
+- `plugin/agents/*.md` are the eleven agents,
+  `plugin/agents/feature-shaping.md` among them. Their `model` and `effort` lines must equal
   `plugin/profiles/build.json`; `check.mjs` fails if they do not. These
   files are what runs when the mod does not load.
 - `plugin/skills/shape/SKILL.md` is the `tune:shape` skill. It is
@@ -375,8 +391,9 @@ node scripts/check.mjs           # the agent files, the skill and the shipped pr
   only read carry `disallowedTools: Write, Edit` and that no other agent
   does, that only the agents that tick boxes carry the ticking line, and
   that the implementation-plan-writer carries the plan format line. It checks the length of
-  each prompt and of the skill, and that the skill hands a spec to the
-  spec-writer and says to settle its open questions before planning. It
+  each prompt and of the skill, and that the skill keeps the record
+  through feature-shaping, hands a spec to the spec-writer and says to
+  settle its open questions before planning. It
   checks that the ticking agents in `plan.ts` are the ones in
   `check.mjs`, that the shipped profile matches the one the tests use,
   and that its rules fit the length limit. It checks that the mod can

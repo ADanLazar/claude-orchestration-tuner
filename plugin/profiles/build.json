@@ -4,6 +4,7 @@
   "main": {"model": "fable", "effort": "high"},
   "team": "when-split",
   "roles": {
+    "feature-shaping": {"model": "fable", "effort": "medium"},
     "spec-writer": {"model": "fable", "effort": "high"},
     "implementation-plan-writer": {"model": "opus", "effort": "high"},
     "code-writer": {"model": "sonnet", "effort": "medium"},

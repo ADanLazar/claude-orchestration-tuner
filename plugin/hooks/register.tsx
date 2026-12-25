@@ -220,7 +220,7 @@ async function handOver($: any, now: View): Promise<string | null> {
 }
 
 // Enough rows for the whole panel where the terminal shows it above the prompt and not at the side.
-const INLINE_ROWS = 38
+const INLINE_ROWS = 39
 
 // The plan's work under way, or the last: each re-read, and each plan the tool tracks, starts once the
 // one before has applied its result.

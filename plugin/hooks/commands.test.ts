@@ -31,9 +31,10 @@ test('show prints every dial', async () => {
   expect(text).toMatch(/^notes\s+\(none\)$/m)
 })
 
-test('show tags the three stage agents', async () => {
+test('show tags the four stage agents', async () => {
   const { text } = await run(makeIo().io, ['show'])
 
+  expect(text).toMatch(/^feature-shaping\s+fable \/ medium  \(shape\)$/m)
   expect(text).toMatch(/^spec-writer\s+fable \/ high  \(spec\)$/m)
   expect(text).toMatch(/^implementation-plan-writer\s+opus \/ high  \(plan\)$/m)
   expect(text).toMatch(/^code-writer\s+sonnet \/ medium  \(build\)$/m)

@@ -28,7 +28,12 @@ export const QUESTIONS: readonly string[] = ['when-unclear', 'always', 'never']
 export const REPORTS: readonly string[] = ['each-milestone', 'each-task', 'on-request']
 export const GOALS: readonly string[] = ['correct', 'time', 'tokens']
 // The roles that do a stage of the work, and the word the panel and `/tune show` tag them with.
-export const STAGES: Record<string, string> = { 'spec-writer': 'spec', 'implementation-plan-writer': 'plan', 'code-writer': 'build' }
+export const STAGES: Record<string, string> = {
+  'feature-shaping': 'shape',
+  'spec-writer': 'spec',
+  'implementation-plan-writer': 'plan',
+  'code-writer': 'build',
+}
 // Names a role had before. A level stored or typed under one of them is the role's level.
 export const RENAMED: Record<string, string> = { planner: 'implementation-plan-writer', executor: 'code-writer' }
 

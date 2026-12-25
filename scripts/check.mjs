@@ -167,6 +167,9 @@ if (skill === undefined) {
   if (!skill.body.includes('tune:spec-writer')) {
     fault(skillFile, 'the skill must hand a spec to tune:spec-writer')
   }
+  if (!skill.body.includes('tune:feature-shaping')) {
+    fault(skillFile, 'the skill must keep the record through tune:feature-shaping')
+  }
   if (!skill.body.includes('before planning')) {
     fault(skillFile, "the skill must say to settle the spec's open questions before planning")
   }

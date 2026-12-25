@@ -159,17 +159,18 @@ async function personaRows(ui: any): Promise<string[]> {
     .map(box => box.children.map(shown).join(' '))
 }
 
-test('the three stage agents come first and are tagged', async ($, on) => {
+test('the four stage agents come first and are tagged', async ($, on) => {
   fake(on, makeIo())
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   const rows = await personaRows(ui)
 
-  expect(rows.length).toBe(10)
-  expect(rows[0]).toMatch(/^spec-writer\s+.*fable.*high.*\bspec\b/)
-  expect(rows[1]).toMatch(/^implementation-plan-writer\s+.*opus.*high.*\bplan\b/)
-  expect(rows[2]).toMatch(/^code-writer\s+.*sonnet.*medium.*\bbuild\b/)
-  expect(rows.slice(3).filter(row => /\b(spec|plan|build)\s*$/.test(row))).toEqual([])
+  expect(rows.length).toBe(11)
+  expect(rows[0]).toMatch(/^feature-shaping\s+.*fable.*medium.*\bshape\b/)
+  expect(rows[1]).toMatch(/^spec-writer\s+.*fable.*high.*\bspec\b/)
+  expect(rows[2]).toMatch(/^implementation-plan-writer\s+.*opus.*high.*\bplan\b/)
+  expect(rows[3]).toMatch(/^code-writer\s+.*sonnet.*medium.*\bbuild\b/)
+  expect(rows.slice(4).filter(row => /\b(shape|spec|plan|build)\s*$/.test(row))).toEqual([])
   expect((await ui.find({ type: 'Text', text: /^ build$/ }))?.props.dimColor).toBe(true)
   await ui.unmount()
 })
@@ -218,12 +219,12 @@ test('no levels row is wider than the pane', async ($, on) => {
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   const widths = await rowWidths(ui)
 
-  expect(widths.length).toBe(10)
+  expect(widths.length).toBe(11)
   expect(widths.filter(width => width > PANE.props.bodyColumns)).toEqual([])
 
   await ui.press({ key: 'use:fast' })
   const longer = await rowWidths(ui)
-  expect(longer.length).toBe(10)
+  expect(longer.length).toBe(11)
   expect(longer.filter(width => width > PANE.props.bodyColumns)).toEqual([])
   await ui.unmount()
 })
@@ -233,8 +234,8 @@ test('a long name gives way to a long model', async ($, on) => {
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
-  expect((await rowWidths(ui))[1]! <= PANE.props.bodyColumns).toBe(true)
-  expect((await personaRows(ui))[1]).toMatch(/^implement\S*…\s+claude-sonnet-5-5\s+medium$/)
+  expect((await rowWidths(ui))[2]! <= PANE.props.bodyColumns).toBe(true)
+  expect((await personaRows(ui))[2]).toMatch(/^implement\S*…\s+claude-sonnet-5-5\s+medium$/)
   await ui.unmount()
 })
 
@@ -244,7 +245,7 @@ test('no levels row is wider than the pane at the widest values', async ($, on) 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   const widths = await rowWidths(ui)
 
-  expect(widths.length).toBe(10)
+  expect(widths.length).toBe(11)
   expect(widths.filter(width => width > PANE.props.bodyColumns)).toEqual([])
   await ui.unmount()
 })
@@ -254,7 +255,7 @@ test('the long name keeps its tag when it fits', async ($, on) => {
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
-  expect((await personaRows(ui))[1]).toMatch(/^implementation-plan-writer\s+opus\s+high\s+plan$/)
+  expect((await personaRows(ui))[2]).toMatch(/^implementation-plan-writer\s+opus\s+high\s+plan$/)
   await ui.unmount()
 })
 
@@ -263,7 +264,7 @@ test('the tag gives way when the row would not fit', async ($, on) => {
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
-  expect((await personaRows(ui))[1]).toMatch(/^implementation-plan-writer\s+new\s+sonnet\s+medium$/)
+  expect((await personaRows(ui))[2]).toMatch(/^implementation-plan-writer\s+new\s+sonnet\s+medium$/)
   await ui.unmount()
 })
 
@@ -311,9 +312,19 @@ test('a row with a full model id carries no stage tag', async ($, on) => {
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   const rows = await personaRows(ui)
 
-  expect(rows[2]).toMatch(/^code-writer\s+.*claude-sonnet-5-5.*high/)
-  expect(rows[2]).not.toMatch(/\bbuild\s*$/)
-  expect(rows[1]).toMatch(/^implementation-plan-writer\s+.*\bplan\s*$/)
+  expect(rows[3]).toMatch(/^code-writer\s+.*claude-sonnet-5-5.*high/)
+  expect(rows[3]).not.toMatch(/\bbuild\s*$/)
+  expect(rows[2]).toMatch(/^implementation-plan-writer\s+.*\bplan\s*$/)
+  await ui.unmount()
+})
+
+test('the feature-shaping row is marked new on a profile saved by 0.3.0', async ($, on) => {
+  fake(on, makeIo({ profiles: { fast: asSavedBefore(FAST) }, inForce: 'fast' }))
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect((await personaRows(ui))[0]).toMatch(/^feature-shaping\s+new\s+fable\s+medium\s+shape$/)
+  expect((await rowWidths(ui)).filter(width => width > PANE.props.bodyColumns)).toEqual([])
   await ui.unmount()
 })
 
@@ -434,7 +445,7 @@ test('/tune with no words opens the panel and says so in one line', async ($, on
   expect(world.opened).toEqual(['tune'])
   expect(world.openArgs[0]!.closeOnEscape).toBe(true)
   expect(world.openArgs[0]!.focus).toBe(true)
-  expect(world.openArgs[0]!.rows).toBe(38)
+  expect(world.openArgs[0]!.rows).toBe(39)
   const text = answer.text ?? ''
   expect(text).toMatch(/^The Tune panel is open\./)
   expect(text.includes('\n')).toBe(false)

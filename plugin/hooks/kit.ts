@@ -8,6 +8,7 @@ export const BUILD: Profile = {
   main: { model: 'fable', effort: 'high' },
   team: 'when-split',
   roles: {
+    'feature-shaping': { model: 'fable', effort: 'medium' },
     'spec-writer': { model: 'fable', effort: 'high' },
     'implementation-plan-writer': { model: 'opus', effort: 'high' },
     'code-writer': { model: 'sonnet', effort: 'medium' },
@@ -36,11 +37,13 @@ export const copy = <T>(value: T): T => (value === undefined ? value : (JSON.par
 
 const NAMED_BEFORE: Record<string, string> = { 'implementation-plan-writer': 'planner', 'code-writer': 'executor' }
 
-/** A profile's roles as 0.3.0 and earlier stored them: under `planner` and `executor`, in the same places. */
+/** A profile's roles as 0.3.0 and earlier stored them: under `planner` and `executor`, and with no `feature-shaping`. */
 export const asSavedBefore = (profile: Profile): any => ({
   ...copy(profile),
   roles: Object.fromEntries(
-    Object.entries(copy(profile.roles)).map(([role, level]) => [NAMED_BEFORE[role] ?? role, level]),
+    Object.entries(copy(profile.roles))
+      .filter(([role]) => role !== 'feature-shaping')
+      .map(([role, level]) => [NAMED_BEFORE[role] ?? role, level]),
   ),
 })
 

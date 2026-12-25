@@ -28,6 +28,14 @@ test('the investigator is registered read-only at its level', async () => {
   expect(latest(fake, 'investigator')).toMatchObject({ model: 'sonnet', effort: 'high', disallowedTools: ['Write', 'Edit'] })
 })
 
+test('feature-shaping is registered at fable / medium and may edit', async () => {
+  const fake = makeIo()
+
+  expect(await apply(fake.io, BUILD)).toEqual([])
+  expect(latest(fake, 'feature-shaping')).toMatchObject({ model: 'fable', effort: 'medium' })
+  expect(latest(fake, 'feature-shaping')!.disallowedTools).toBe(undefined)
+})
+
 test('the spec-writer is registered at fable / high and may edit', async () => {
   const fake = makeIo()
 
@@ -43,7 +51,7 @@ test('a persona whose file cannot be read is reported and the rest register', as
 
   expect(problems.length).toBe(1)
   expect(problems[0]).toMatch(/^writer: /)
-  expect(fake.registered.length).toBe(9)
+  expect(fake.registered.length).toBe(10)
 })
 
 test('a refused registration is reported', async () => {
@@ -52,5 +60,5 @@ test('a refused registration is reported', async () => {
   const problems = await apply(fake.io, BUILD)
 
   expect(problems).toEqual(['designer: could not be registered (the schema refuses it)'])
-  expect(fake.registered.length).toBe(9)
+  expect(fake.registered.length).toBe(10)
 })

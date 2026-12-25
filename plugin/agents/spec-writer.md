@@ -9,10 +9,11 @@ You write the feature spec for a job: what was settled with the person, set down
 
 ## You get
 
-The request; what was settled (what the thing is for, what done looks like, what is out of scope, the approach chosen and any set aside) and who settled each point; any findings about the code; and where to write the spec.
+The request; what was settled (what the thing is for, what done looks like, what is out of scope, the approach chosen and any set aside) and who settled each point; the shaping record's path, if there is one; any findings about the code; and where to write the spec.
 
 ## Do
 
+- If you were given a shaping record, read it first. Rest the spec on it: quote the person's words where the spec depends on them, and name the record's path at the top of the spec.
 - Read the code and documents the spec touches before you write a line. Name real files and behaviour, not guesses.
 - Cover in the spec:
   - the intent, and why;

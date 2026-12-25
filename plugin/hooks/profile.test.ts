@@ -119,7 +119,7 @@ test('fill gives a profile saved by 0.1.0 the two dials', () => {
   expect(profile.reports).toBe('each-milestone')
   expect(profile.roles['implementation-plan-writer']).toEqual({ model: 'fable', effort: 'low' })
   expect(profile.roles['code-writer']).toEqual({ model: 'opus', effort: 'max' })
-  expect(filled).toEqual(['questions', 'reports'])
+  expect(filled).toEqual(['questions', 'reports', 'roles.feature-shaping'])
 })
 
 test('a stored planner level moves to the new name', () => {
@@ -129,7 +129,7 @@ test('a stored planner level moves to the new name', () => {
 
   expect(profile.roles['implementation-plan-writer']).toEqual({ model: 'fable', effort: 'max' })
   expect('planner' in profile.roles).toBe(false)
-  expect(filled).toEqual([])
+  expect(filled).toEqual(['roles.feature-shaping'])
   expect(Object.keys(profile.roles)).toEqual(Object.keys(BUILD.roles))
 })
 
@@ -151,7 +151,7 @@ test('a stored executor level moves to the new name', () => {
 
   expect(profile.roles['code-writer']).toEqual({ model: 'opus', effort: 'max' })
   expect('executor' in profile.roles).toBe(false)
-  expect(filled).toEqual([])
+  expect(filled).toEqual(['roles.feature-shaping'])
   expect(Object.keys(profile.roles)).toEqual(Object.keys(BUILD.roles))
 })
 
