@@ -104,7 +104,9 @@ Open the panel. Everything in it applies to this computer at once.
 
 The panel lists the three stage agents first and tags them `spec`,
 `plan` and `build`. To change the level of a stage, change the model or
-effort of its agent.
+effort of its agent. A row whose model was typed as a full model name
+with `/tune set`, and not picked from the list, shows no tag;
+`/tune show` tags it all the same.
 
 The first time you change `build`, Tune saves the result as your own copy
 of it. Your copy stays as you left it when the plugin is updated. If an
@@ -245,8 +247,9 @@ The desktop app has not been tried with the progress view.
 ## What it does not do
 
 - It sends nothing anywhere and keeps no record of what you do.
-- Apart from the spec and the plan its agents write, and the boxes they
-  tick in a plan, it changes no file of yours on its own account. Your own
+- Apart from the spec and the plan its agents write, and the boxes that
+  Claude and its agents tick in a plan, it changes no file of yours on
+  its own account. Your own
   profiles are kept in one file in Claude Code's own storage for plugins
   (see "Remove").
 - Progress is held for the session only (see Progress). The plan's path
@@ -348,10 +351,12 @@ node scripts/check.mjs           # the agent files, the skill and the shipped pr
   the row, the panel and the progress view).
 - `check.mjs` checks each agent file against the shipped profile: its
   name, model, effort and description. It checks that the agents that
-  only read carry `disallowedTools: Write, Edit`, that only the agents
-  that tick boxes carry the ticking line, and that the planner carries
-  the plan format line. It checks the length of each prompt and of the
-  skill. It checks that the ticking agents in `plan.ts` are the ones in
+  only read carry `disallowedTools: Write, Edit` and that no other agent
+  does, that only the agents that tick boxes carry the ticking line, and
+  that the planner carries the plan format line. It checks the length of
+  each prompt and of the skill, and that the skill hands a spec to the
+  spec-writer and says to settle its open questions before planning. It
+  checks that the ticking agents in `plan.ts` are the ones in
   `check.mjs`, that the shipped profile matches the one the tests use,
   and that its rules fit the length limit. It checks that the mod can
   read each agent file, that the version is `x.y.z`, and that no shipped
