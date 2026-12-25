@@ -13,7 +13,7 @@ const SHIPPED = [
   '',
   'When you use a team:',
   '- You make the decisions, with the person where they are theirs: architecture, acceptance criteria, order of work. The work then goes in three stages: tune:spec-writer writes the feature spec, tune:implementation-plan-writer turns the spec into an implementation plan, and implementers build from that plan. Skip the spec when what was settled fits in your message to the implementation-plan-writer, and any stage the job does not need. Settle the open questions a spec hands back before the plan is written.',
-  '- Use the role agents: tune:spec-writer, tune:implementation-plan-writer, tune:executor, tune:code-reviewer, tune:test-engineer, tune:writer. Use tune:investigator to read the code and documents around a request before it is shaped or planned, tune:debugger for a failure whose cause is not known, tune:security-reviewer for a change that touches sign-in, permissions, payments or personal data, and tune:designer for user interface work. Each carries its own model and effort. Do not pass a model or an effort when you launch one, except to escalate.',
+  '- Use the role agents: tune:spec-writer, tune:implementation-plan-writer, tune:code-writer, tune:code-reviewer, tune:test-engineer, tune:writer. Use tune:investigator to read the code and documents around a request before it is shaped or planned, tune:debugger for a failure whose cause is not known, tune:security-reviewer for a change that touches sign-in, permissions, payments or personal data, and tune:designer for user interface work. Each carries its own model and effort. Do not pass a model or an effort when you launch one, except to escalate.',
   '- Escalate on failure: if a piece fails its tests or its review, redo it one effort level up, then one model up. Start one level up where a mistake is expensive: sign-in, permissions, payments, data migrations.',
   '- Give each task in the plan to a fresh agent, and keep tasks small enough to finish in one run. Do not hand new work to an agent that has already finished a task.',
   "- Review at each milestone, and after each task in the areas named above. Reviewers check the diff against the plan, not the implementer's summary.",
@@ -32,7 +32,7 @@ const SHIPPED = [
 
 test('the shipped profile renders the approved words', () => {
   expect(render(BUILD)).toBe(SHIPPED)
-  expect(SHIPPED.length).toBe(3761)
+  expect(SHIPPED.length).toBe(3764)
 })
 
 test('questions: always and never each have their paragraph', () => {
@@ -108,8 +108,9 @@ test('a brief that fitted the old limit fits the new one', () => {
     const before = copy(full)
     delete before.roles['spec-writer']
 
-    // Without a spec-writer the rules name the implementation-plan-writer twice, 19 characters more each time.
-    expect(render(before).length).toBe(4500 + 38)
+    // Without a spec-writer the rules name the implementation-plan-writer twice, 19 characters more each time,
+    // and the code-writer once, 3 characters more.
+    expect(render(before).length).toBe(4500 + 41)
     expect(render(full).length <= MAX_CHARS).toBe(true)
   }
 })

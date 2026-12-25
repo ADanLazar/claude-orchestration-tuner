@@ -6,7 +6,7 @@
   "roles": {
     "spec-writer": {"model": "fable", "effort": "high"},
     "implementation-plan-writer": {"model": "opus", "effort": "high"},
-    "executor": {"model": "sonnet", "effort": "high"},
+    "code-writer": {"model": "sonnet", "effort": "medium"},
     "code-reviewer": {"model": "sonnet", "effort": "high"},
     "test-engineer": {"model": "sonnet", "effort": "medium"},
     "writer": {"model": "haiku", "effort": "high"},

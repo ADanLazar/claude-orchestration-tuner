@@ -51,7 +51,7 @@ const K1 = 'Task 1: Read the file'
 const K2 = 'Task 2: Write the rows'
 const K3 = 'Task 3: Tests'
 const states = (state: Progress): string[] => state.tasks.map(task => stateOf(state, task.key))
-const executor = (id: string, prompt: string) => ({ id, type: 'tune:executor', prompt, apart: false })
+const codeWriter = (id: string, prompt: string) => ({ id, type: 'tune:code-writer', prompt, apart: false })
 const tracked = (): Progress => track(NOTHING, PATH, 'export.md', tasks('   ', '    ', '  '))
 
 test('a tracked plan counts nothing as this session\'s work', () => {
@@ -65,7 +65,7 @@ test('a tracked plan counts nothing as this session\'s work', () => {
 
 test('tracking the same plan again keeps what is known; another plan replaces it', () => {
   let state = setTracker(tracked(), ITEM, 1000)
-  state = agentStarted(state, executor('a1', 'Do Task 2 of the plan'), 1000)
+  state = agentStarted(state, codeWriter('a1', 'Do Task 2 of the plan'), 1000)
 
   const again = track(state, PATH, 'export.md', tasks('x  ', '    ', '  '))
   expect(again.marks[K2]!.agent).toBe('a1')
@@ -81,13 +81,13 @@ test('tracking the same plan again keeps what is known; another plan replaces it
 })
 
 test('Task N in a ticking persona\'s prompt links it', () => {
-  const state = agentStarted(tracked(), executor('a1', 'Do Task 2 of the plan'), 1000)
+  const state = agentStarted(tracked(), codeWriter('a1', 'Do Task 2 of the plan'), 1000)
   expect(stateOf(state, K2)).toBe('running')
   expect(state.marks[K2]!.agent).toBe('a1')
   expect(state.marks[K2]!.startedAt).toBe(1000)
   expect(isRunning(state)).toBe(true)
 
-  const both = agentStarted(tracked(), executor('a2', 'Do Task 1 and Task 2'), 1000)
+  const both = agentStarted(tracked(), codeWriter('a2', 'Do Task 1 and Task 2'), 1000)
   expect(both.marks).toEqual({})
   expect(both.agents.length).toBe(1)
 
@@ -96,20 +96,20 @@ test('Task N in a ticking persona\'s prompt links it', () => {
 
   const ended = agentEnded(state, 'a1', 'completed', 2000)
   expect(isRunning(ended)).toBe(false)
-  const again = agentStarted(ended, executor('a1', 'Go on'), 3000)
+  const again = agentStarted(ended, codeWriter('a1', 'Go on'), 3000)
   expect(again.agents.length).toBe(1)
   expect(again.agents[0]!.endedAt).toBe(null)
   expect(again.agents[0]!.ended).toBe(null)
   expect(stateOf(again, K2)).toBe('running')
 })
 
-const endedAfterRun = (): Progress => agentEnded(agentStarted(tracked(), executor('a1', 'Do Task 1'), 1000), 'a1', 'completed', 5000)
+const endedAfterRun = (): Progress => agentEnded(agentStarted(tracked(), codeWriter('a1', 'Do Task 1'), 1000), 'a1', 'completed', 5000)
 
 test('a resumed agent\'s time leaves out the gap', () => {
   const ended = endedAfterRun()
   expect(elapsed(ended, K1, 8000)).toBe(4000)
 
-  const again = agentStarted(ended, executor('a1', 'Go on'), 9000)
+  const again = agentStarted(ended, codeWriter('a1', 'Go on'), 9000)
   expect(stateOf(again, K1)).toBe('running')
   expect(elapsed(again, K1, 9000)).toBe(4000)
   expect(elapsed(again, K1, 12000)).toBe(7000)
@@ -126,12 +126,12 @@ test('the same when a tick resumes it', () => {
 })
 
 test('a resumed agent that moves on leaves the first task\'s time alone', () => {
-  let ran = agentStarted(tracked(), executor('a1', 'Do Task 1'), 0)
+  let ran = agentStarted(tracked(), codeWriter('a1', 'Do Task 1'), 0)
   ran = observe(ran, tasks('x  ', '    ', '  '), { agent: 'a1', task: 0, tick: true }, 50000)
   ran = agentEnded(ran, 'a1', 'completed', 60000)
   expect(elapsed(ran, K1, 60000)).toBe(60000)
 
-  const again = agentStarted(ran, executor('a1', 'Go on'), 100000)
+  const again = agentStarted(ran, codeWriter('a1', 'Go on'), 100000)
   const moved = observe(again, tasks('x  ', 'x   ', '  '), { agent: 'a1', task: 1, tick: true }, 120000)
   expect(elapsed(moved, K1, 200000)).toBe(60000)
 
@@ -140,23 +140,23 @@ test('a resumed agent that moves on leaves the first task\'s time alone', () => 
 })
 
 test('an observe that changes nothing hands back the same state', () => {
-  const state = observe(agentStarted(tracked(), executor('a1', 'Do Task 1'), 0), tasks('x  ', '    ', '  '), null, 1000)
+  const state = observe(agentStarted(tracked(), codeWriter('a1', 'Do Task 1'), 0), tasks('x  ', '    ', '  '), null, 1000)
   expect(observe(state, tasks('x  ', '    ', '  '), null, 3000)).toBe(state)
   expect(observe(state, tasks('xx ', '    ', '  '), null, 3000) === state).toBe(false)
 })
 
 test('a resumed agent\'s estimate uses this run\'s pace', () => {
-  let state = agentStarted(from('     '), executor('a1', 'Do Task 1'), 0)
+  let state = agentStarted(from('     '), codeWriter('a1', 'Do Task 1'), 0)
   state = tick(state, 'a1', 10000, 'x    ')
   state = tick(state, 'a1', 20000, 'xx   ')
   state = agentEnded(state, 'a1', 'completed', 20000)
-  state = agentStarted(state, executor('a1', 'Go on'), 100000)
+  state = agentStarted(state, codeWriter('a1', 'Go on'), 100000)
   state = tick(state, 'a1', 104000, 'xxx  ')
   expect(left(state, K1, 104000)).toEqual({ kind: 'about', ms: 8000 })
 })
 
 test('a correction after the agent moved on adds no time', () => {
-  let state = agentStarted(tracked(), executor('A', 'Do Task 1'), 0)
+  let state = agentStarted(tracked(), codeWriter('A', 'Do Task 1'), 0)
   state = observe(state, tasks('x  ', '    ', '  '), { agent: 'A', task: 0, tick: true }, 30000)
   state = observe(state, tasks('xx ', '    ', '  '), { agent: 'A', task: 0, tick: true }, 60000)
   state = observe(state, tasks('xx ', 'x   ', '  '), { agent: 'A', task: 1, tick: true }, 100000)
@@ -168,7 +168,7 @@ test('a correction after the agent moved on adds no time', () => {
 })
 
 test('an edit that ticks nothing links nothing', () => {
-  const started = agentStarted(tracked(), executor('a1', 'Do Task 2'), 1000)
+  const started = agentStarted(tracked(), codeWriter('a1', 'Do Task 2'), 1000)
   const state = observe(started, started.tasks, { agent: 'a1', task: 2, tick: false }, 2000)
 
   expect(state.marks[K2]!.agent).toBe('a1')
@@ -177,7 +177,7 @@ test('an edit that ticks nothing links nothing', () => {
 })
 
 test('a tick seen first by a timed read still links the agent', () => {
-  let state = agentStarted(tracked(), executor('a1', 'Do Task 1'), 1000)
+  let state = agentStarted(tracked(), codeWriter('a1', 'Do Task 1'), 1000)
   state = observe(state, tasks('   ', 'x   ', '  '), null, 2000)
   state = observe(state, state.tasks, { agent: 'a1', task: 1, tick: true }, 2100)
 
@@ -194,7 +194,7 @@ test('another agent\'s tick moves the count and starts no clock', () => {
 })
 
 test('a tick by an agent links it to that task, and that wins', () => {
-  let state = agentStarted(tracked(), executor('a1', 'Do Task 1'), 1000)
+  let state = agentStarted(tracked(), codeWriter('a1', 'Do Task 1'), 1000)
   state = observe(state, tasks('   ', 'x   ', '  '), { agent: 'a1', task: 1, tick: true }, 2000)
 
   expect(state.marks[K2]!.agent).toBe('a1')
@@ -205,7 +205,7 @@ test('a tick by an agent links it to that task, and that wins', () => {
 })
 
 test('how the agent ended decides the state', () => {
-  const started = agentStarted(tracked(), executor('a1', 'Do Task 2'), 1000)
+  const started = agentStarted(tracked(), codeWriter('a1', 'Do Task 2'), 1000)
 
   expect(stateOf(agentEnded(started, 'a1', 'completed', 2000), K2)).toBe('to check')
   expect(stateOf(agentEnded(started, 'a1', 'failed', 2000), K2)).toBe('stopped')
@@ -219,7 +219,7 @@ test('how the agent ended decides the state', () => {
 })
 
 test('to check clears when every box is ticked or another agent is linked', () => {
-  let state = agentStarted(tracked(), executor('a1', 'Do Task 2'), 1000)
+  let state = agentStarted(tracked(), codeWriter('a1', 'Do Task 2'), 1000)
   state = observe(state, tasks('   ', 'xx  ', '  '), { agent: 'a1', task: 1, tick: true }, 1500)
   state = agentEnded(state, 'a1', 'completed', 2000)
   expect(stateOf(state, K2)).toBe('to check')
@@ -228,7 +228,7 @@ test('to check clears when every box is ticked or another agent is linked', () =
   expect(stateOf(fixed, K2)).toBe('done')
   expect(fixed.marks[K2]!.ticks.map(tick => tick.kind)).toEqual(['agent', 'agent', 'fix', 'fix'])
 
-  const second = agentStarted(state, executor('a2', 'Do Task 2 again'), 4000)
+  const second = agentStarted(state, codeWriter('a2', 'Do Task 2 again'), 4000)
   expect(stateOf(second, K2)).toBe('running')
   expect(second.marks[K2]).toEqual({ agent: 'a2', startedAt: 4000, stoppedAt: null, ticks: [] })
 })
@@ -245,7 +245,7 @@ test('a task the main conversation works itself', () => {
 })
 
 test('a tick nobody\'s edit explains', () => {
-  const started = agentStarted(tracked(), executor('a1', 'Do Task 2'), 1000)
+  const started = agentStarted(tracked(), codeWriter('a1', 'Do Task 2'), 1000)
   const state = observe(started, tasks('x  ', 'x   ', '  '), null, 2000)
 
   expect(state.marks[K2]!.ticks).toEqual([{ at: 2000, kind: 'agent' }])
@@ -254,8 +254,8 @@ test('a tick nobody\'s edit explains', () => {
 })
 
 test('two agents tick between two reads', () => {
-  let state = agentStarted(tracked(), executor('A', 'Do Task 1'), 1000)
-  state = agentStarted(state, executor('B', 'Do Task 2'), 1000)
+  let state = agentStarted(tracked(), codeWriter('A', 'Do Task 1'), 1000)
+  state = agentStarted(state, codeWriter('B', 'Do Task 2'), 1000)
   state = observe(state, tasks('x  ', 'x   ', '  '), { agent: 'A', task: 0, tick: true }, 2000)
 
   expect(state.marks[K1]!.agent).toBe('A')
@@ -265,8 +265,8 @@ test('two agents tick between two reads', () => {
 })
 
 test('the plan changes while it is tracked', () => {
-  let state = agentStarted(tracked(), executor('A', 'Do Task 1'), 1000)
-  state = agentStarted(state, executor('B', 'Do Task 2'), 1100)
+  let state = agentStarted(tracked(), codeWriter('A', 'Do Task 1'), 1000)
+  state = agentStarted(state, codeWriter('B', 'Do Task 2'), 1100)
   state = observe(state, tasks('x  ', '    ', '  '), { agent: 'A', task: 0, tick: true }, 2000)
   const before = state.marks[K1]!.ticks.length
 
@@ -319,7 +319,7 @@ test('the tracker item is kept as given, cut to one line', () => {
 
 test('clear forgets the plan and the tracker and keeps the agents', () => {
   let state = setTracker(tracked(), ITEM, 1000)
-  state = agentStarted(state, executor('a1', 'Do Task 2'), 1000)
+  state = agentStarted(state, codeWriter('a1', 'Do Task 2'), 1000)
   const cleared = clear(state)
 
   expect(cleared.plan).toBe(null)
@@ -351,7 +351,7 @@ test('a task may be named like a built-in', () => {
   const quiet = track(NOTHING, 'docs/plans/odd.md', 'odd.md', plan('   ', '  '))
   expect(quiet.tasks.map(task => task.key)).toEqual(['constructor', '__proto__'])
 
-  let state = agentStarted(quiet, executor('a1', 'Go'), 1000)
+  let state = agentStarted(quiet, codeWriter('a1', 'Go'), 1000)
   state = observe(state, plan('x  ', '  '), { agent: 'a1', task: 0, tick: true }, 2000)
   state = observe(state, plan('x  ', 'x '), { agent: null, task: 1, tick: true }, 3000)
 
@@ -398,7 +398,7 @@ const tick = (state: Progress, agent: string | null, at: number, ...each: string
   observe(state, plan(...each), { agent, task: 0, tick: true }, at)
 
 test('time taken runs while the agent runs and stops when it ends', () => {
-  const started = agentStarted(from('    '), executor('a1', 'Do Task 1'), 1000)
+  const started = agentStarted(from('    '), codeWriter('a1', 'Do Task 1'), 1000)
   expect(elapsed(started, K1, 49000)).toBe(48000)
   const ended = agentEnded(started, 'a1', 'completed', 131000)
   expect(elapsed(ended, K1, 131000)).toBe(130000)
@@ -412,7 +412,7 @@ test('time taken runs while the agent runs and stops when it ends', () => {
 })
 
 test('the estimate is this run\'s pace times the steps left', () => {
-  const started = agentStarted(from('     '), executor('a1', 'Do Task 1'), 0)
+  const started = agentStarted(from('     '), codeWriter('a1', 'Do Task 1'), 0)
   const one = tick(started, 'a1', 10000, 'x    ')
   expect(left(one, K1, 10000)).toEqual({ kind: 'about', ms: 40000 })
   expect(left(one, K1, 25000)).toEqual({ kind: 'about', ms: 25000 })
@@ -422,19 +422,19 @@ test('the estimate is this run\'s pace times the steps left', () => {
 })
 
 test('it reads over when it runs out', () => {
-  const state = tick(agentStarted(from('     '), executor('a1', 'Do Task 1'), 0), 'a1', 10000, 'x    ')
+  const state = tick(agentStarted(from('     '), codeWriter('a1', 'Do Task 1'), 0), 'a1', 10000, 'x    ')
   expect(left(state, K1, 50000)).toEqual({ kind: 'over' })
   expect(left(state, K1, 60000)).toEqual({ kind: 'over' })
 })
 
 test('boxes ticked before this run are not counted', () => {
-  const started = agentStarted(from('xxx    '), executor('a1', 'Do Task 1'), 0)
+  const started = agentStarted(from('xxx    '), codeWriter('a1', 'Do Task 1'), 0)
   const state = tick(started, 'a1', 30000, 'xxxx   ')
   expect(left(state, K1, 30000)).toEqual({ kind: 'about', ms: 90000 })
 })
 
 test('the tick that starts a clock is not counted', () => {
-  const first = tick(agentStarted(from('    '), executor('a1', 'Go on'), 0), 'a1', 12000, 'x   ')
+  const first = tick(agentStarted(from('    '), codeWriter('a1', 'Go on'), 0), 'a1', 12000, 'x   ')
   expect(first.marks[K1]!.startedAt).toBe(12000)
   expect(left(first, K1, 12000)).toEqual({ kind: 'unknown' })
 
@@ -443,21 +443,21 @@ test('the tick that starts a clock is not counted', () => {
 })
 
 test('before the first tick the pace of finished tasks is used', () => {
-  let state = agentStarted(from('    ', '      '), executor('a1', 'Do Task 1'), 0)
+  let state = agentStarted(from('    ', '      '), codeWriter('a1', 'Do Task 1'), 0)
   for (const [at, marks] of [[10000, 'x   '], [20000, 'xx  '], [30000, 'xxx '], [40000, 'xxxx']] as const) {
     state = tick(state, 'a1', at, marks, '      ')
   }
   state = agentEnded(state, 'a1', 'completed', 41000)
   expect(stateOf(state, K1)).toBe('done')
-  state = agentStarted(state, executor('a2', 'Do Task 2'), 50000)
+  state = agentStarted(state, codeWriter('a2', 'Do Task 2'), 50000)
   expect(left(state, K2, 60000)).toEqual({ kind: 'about', ms: 50000 })
 
-  const alone = agentStarted(from('    ', '      '), executor('a2', 'Do Task 2'), 50000)
+  const alone = agentStarted(from('    ', '      '), codeWriter('a2', 'Do Task 2'), 50000)
   expect(left(alone, K2, 60000)).toEqual({ kind: 'unknown' })
 })
 
 test('a correction changes the steps left, not the pace', () => {
-  const one = tick(agentStarted(from('     '), executor('a1', 'Do Task 1'), 0), 'a1', 10000, 'x    ')
+  const one = tick(agentStarted(from('     '), codeWriter('a1', 'Do Task 1'), 0), 'a1', 10000, 'x    ')
   expect(left(one, K1, 10000)).toEqual({ kind: 'about', ms: 40000 })
 
   const fixed = tick(one, null, 10000, 'xx   ')
@@ -469,7 +469,7 @@ test('no estimate where no agent is at work', () => {
   const main = tick(from('    '), null, 5000, 'x   ')
   expect(left(main, K1, 6000)).toEqual({ kind: 'none' })
 
-  const started = tick(agentStarted(from('    '), executor('a1', 'Do Task 1'), 0), 'a1', 10000, 'x   ')
+  const started = tick(agentStarted(from('    '), codeWriter('a1', 'Do Task 1'), 0), 'a1', 10000, 'x   ')
   const toCheck = agentEnded(started, 'a1', 'completed', 11000)
   expect(stateOf(toCheck, K1)).toBe('to check')
   expect(left(toCheck, K1, 12000)).toEqual({ kind: 'none' })
@@ -478,7 +478,7 @@ test('no estimate where no agent is at work', () => {
   expect(stateOf(done, K1)).toBe('done')
   expect(left(done, K1, 20000)).toEqual({ kind: 'none' })
 
-  const apart = agentStarted(from('    '), { ...executor('a1', 'Do Task 1'), apart: true }, 0)
+  const apart = agentStarted(from('    '), { ...codeWriter('a1', 'Do Task 1'), apart: true }, 0)
   const away = observe(apart, plan('x   '), null, 10000)
   expect(away.marks[K1]!.agent).toBe('a1')
   expect(left(away, K1, 10000)).toEqual({ kind: 'none' })
@@ -491,12 +491,12 @@ const reviewer = (id: string) => ({ id, type: 'tune:code-reviewer', prompt: 'Rev
 const SCENE = ((): Progress => {
   let state = track(NOTHING, PATH, PATH, tasks('   ', '    ', '  '))
   state = setTracker(state, { id: 'PROJ-12', title: 'Export to CSV', state: 'In Progress' }, NOW - 12 * 60000)
-  state = agentStarted(state, executor('a1', 'Do Task 1 of the plan'), 0)
+  state = agentStarted(state, codeWriter('a1', 'Do Task 1 of the plan'), 0)
   state = observe(state, tasks('x  ', '    ', '  '), { agent: 'a1', task: 0, tick: true }, 40000)
   state = observe(state, tasks('xx ', '    ', '  '), { agent: 'a1', task: 0, tick: true }, 80000)
   state = observe(state, tasks('xxx', '    ', '  '), { agent: 'a1', task: 0, tick: true }, 130000)
   state = agentEnded(state, 'a1', 'completed', 130000)
-  state = agentStarted(state, executor('a2', 'Do Task 2 of the plan'), 130000)
+  state = agentStarted(state, codeWriter('a2', 'Do Task 2 of the plan'), 130000)
   state = agentStarted(state, reviewer('a3'), 131000)
   state = observe(state, tasks('xxx', 'x   ', '  '), { agent: 'a2', task: 1, tick: true }, 148000)
   return observe(state, tasks('xxx', 'xx  ', '  '), { agent: 'a2', task: 1, tick: true }, 166000)
@@ -520,7 +520,7 @@ test('shown counts tasks and steps and marks each task', () => {
   expect(view.rows.map(row => row.mark)).toEqual(['✓', '▶', '·'])
   expect(view.rows.map(({ label, done, total, elapsed, left, who }) => ({ label, done, total, elapsed, left, who }))).toEqual([
     { label: '1 Read the file', done: 3, total: 3, elapsed: '2m10s', left: '', who: '' },
-    { label: '2 Write the rows', done: 2, total: 4, elapsed: '0m36s', left: '~40s left', who: 'executor sonnet / medium' },
+    { label: '2 Write the rows', done: 2, total: 4, elapsed: '0m36s', left: '~40s left', who: 'code-writer sonnet / medium' },
     { label: '3 Tests', done: 0, total: 2, elapsed: '', left: '', who: '' },
   ])
   expect(view.others).toEqual([{ who: 'code-reviewer opus / medium', elapsed: '0m35s' }])
@@ -530,7 +530,7 @@ test('shown counts tasks and steps and marks each task', () => {
 
 test('the estimate and the tracker\'s age in words', () => {
   const leftAt = (state: Progress, now: number): string => shown(state, now).rows[1]!.left
-  const linked = agentStarted(tracked(), executor('a2', 'Do Task 2'), 0)
+  const linked = agentStarted(tracked(), codeWriter('a2', 'Do Task 2'), 0)
   const shortOne = observe(linked, tasks('   ', 'x   ', '  '), { agent: 'a2', task: 1, tick: true }, 20000)
   expect(leftAt(shortOne, 28000)).toBe('~55s left')
   const longOne = observe(linked, tasks('   ', 'x   ', '  '), { agent: 'a2', task: 1, tick: true }, 80000)
@@ -551,7 +551,7 @@ test('lines lays the view out', () => {
     /^All tasks\s+████████░░░░░░\s+1 of 3 done · 5 of 9 steps$/,
     /^✓ 1 Read the file\s+3\/3\s+2m10s$/,
     /^▶ 2 Write the rows\s+████░░░\s+2\/4\s+0m36s\s+~40s left$/,
-    /^ {5}executor sonnet \/ medium$/,
+    /^ {5}code-writer sonnet \/ medium$/,
     /^· 3 Tests\s+0\/2$/,
     /^Other agents$/,
     /^code-reviewer opus \/ medium\s+0m35s$/,

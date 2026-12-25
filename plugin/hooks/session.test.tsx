@@ -58,13 +58,13 @@ test('a change made elsewhere is applied at the next prompt and handed to the co
   await $.session.start(START)
 
   const changed = copy(BUILD)
-  changed.roles.executor = { model: 'opus', effort: 'high' }
+  changed.roles['code-writer'] = { model: 'opus', effort: 'high' }
   changed.review = 'each-task'
   world.store['profile:build'] = changed
   world.store.stamp = 'elsewhere-1'
   const sent = await $.prompt.submit({ text: 'next' } as any)
 
-  expect(latest(world, 'executor')!.model).toBe('opus')
+  expect(latest(world, 'code-writer')!.model).toBe('opus')
   expect(sent.text).toBe('next')
   expect(sent.context?.length).toBe(1)
   expect(sent.context?.[0]).toMatch(/^Tune: the profile in force changed\. These rules replace the earlier Tune rules/)
@@ -86,18 +86,18 @@ test('a prompt with nothing changed re-registers nothing and carries nothing', a
 
 test('the profile in force deleted elsewhere falls back to build at the next prompt', async ($, on) => {
   const fast = { ...copy(BUILD), name: 'fast' }
-  fast.roles.executor = { model: 'haiku', effort: 'low' }
+  fast.roles['code-writer'] = { model: 'haiku', effort: 'low' }
   const world = makeIo({ profiles: { fast }, inForce: 'fast', stamp: 's3' })
   fake(on, world)
   await $.session.start(START)
-  expect(latest(world, 'executor')!.model).toBe('haiku')
+  expect(latest(world, 'code-writer')!.model).toBe('haiku')
 
   delete world.store['profile:fast']
   world.store.stamp = 's4'
   const sent = await $.prompt.submit({ text: 'go' } as any)
 
   expect(sent.text).toBe('go')
-  expect(latest(world, 'executor')!.model).toBe('sonnet')
+  expect(latest(world, 'code-writer')!.model).toBe('sonnet')
   expect(sent.context?.[0]).toContain('Tune profile: build.')
 })
 
@@ -129,9 +129,9 @@ test('/tune with words answers, applies the change and hands over changed rules'
   fake(on, world)
   await $.session.start(START)
 
-  const level = await $.command.run({ command: 'tune', args: 'set executor effort max' } as any)
-  expect(level.text).toMatch(/^build: executor effort is now max\./)
-  expect(latest(world, 'executor')!.effort).toBe('max')
+  const level = await $.command.run({ command: 'tune', args: 'set code-writer effort max' } as any)
+  expect(level.text).toMatch(/^build: code-writer effort is now max\./)
+  expect(latest(world, 'code-writer')!.effort).toBe('max')
   // Levels are not in the rules, so the conversation has nothing new to read.
   expect(level.context ?? []).toEqual([])
 

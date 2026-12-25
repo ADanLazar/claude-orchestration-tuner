@@ -15,7 +15,7 @@ test('/tune progress opens the panel on the progress view', async ($, on) => {
   expect(world.opened).toEqual(['tune'])
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await words(ui)).toContain('No plan is tracked.')
-  expect(await has(ui, 'Select', 'effort:executor')).toBe(false)
+  expect(await has(ui, 'Select', 'effort:code-writer')).toBe(false)
   const text = String(answer.text ?? '')
   expect(text).toContain('progress view')
   expect(text.includes('\n')).toBe(false)
@@ -29,7 +29,7 @@ test('/tune opens the settings view, also after progress was shown', async ($, o
   await tune($, '')
 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(await has(ui, 'Select', 'effort:executor')).toBe(true)
+  expect(await has(ui, 'Select', 'effort:code-writer')).toBe(true)
   await ui.unmount()
 })
 
@@ -54,7 +54,7 @@ test("asking for the other view re-opens the pane with that view's focus", async
   await tune($, '')
   expect(world.openArgs[world.openArgs.length - 1]!.focus).toBe(true)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(await has(ui, 'Select', 'effort:executor')).toBe(true)
+  expect(await has(ui, 'Select', 'effort:code-writer')).toBe(true)
   await ui.unmount()
 
   await tune($, 'progress')
@@ -68,17 +68,17 @@ test('a button switches between the views', async ($, on) => {
   await $.session.start(START)
   await tune($, '')
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(await has(ui, 'Select', 'effort:executor')).toBe(true)
+  expect(await has(ui, 'Select', 'effort:code-writer')).toBe(true)
   await ui.press({ key: 'delete' })
   expect(await words(ui)).toContain('Press delete again')
 
   await ui.press({ key: 'view:progress' })
   expect(await words(ui)).toContain('No plan is tracked.')
-  expect(await has(ui, 'Select', 'effort:executor')).toBe(false)
+  expect(await has(ui, 'Select', 'effort:code-writer')).toBe(false)
   expect(world.openArgs[world.openArgs.length - 1]!.focus).toBe(undefined)
 
   await ui.press({ key: 'view:settings' })
-  expect(await has(ui, 'Select', 'effort:executor')).toBe(true)
+  expect(await has(ui, 'Select', 'effort:code-writer')).toBe(true)
   expect(world.openArgs[world.openArgs.length - 1]!.focus).toBe(true)
   expect((await words(ui)).includes('Press delete again')).toBe(false)
   await ui.unmount()
@@ -92,7 +92,7 @@ test('progress and close work in the command field', async ($, on) => {
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.input({ key: 'command', text: 'progress' })
   expect(await words(ui)).toContain('No plan is tracked.')
-  expect(await has(ui, 'Select', 'effort:executor')).toBe(false)
+  expect(await has(ui, 'Select', 'effort:code-writer')).toBe(false)
   expect(world.openArgs[world.openArgs.length - 1]!.focus).toBe(undefined)
   await ui.unmount()
 
@@ -129,7 +129,7 @@ test('the progress view shows the plan, its tasks and the tracker item', async (
   } as any)
   await $.agent.spawn({
     prompt: 'Do Task 2 of the plan at /work/docs/plans/export.md',
-    subagentType: 'tune:executor',
+    subagentType: 'tune:code-writer',
     description: 'work',
   } as any)
   await $.tool.call({
@@ -210,11 +210,11 @@ test('on a narrow pane no line is cut', async ($, on) => {
 
 const ON_TASK_1 = 'Do Task 1 of the plan at /work/docs/plans/export.md'
 const spawn = ($: any): Promise<any> =>
-  $.agent.spawn({ prompt: ON_TASK_1, subagentType: 'tune:executor', description: 'work' } as any)
+  $.agent.spawn({ prompt: ON_TASK_1, subagentType: 'tune:code-writer', description: 'work' } as any)
 const report = ($: any, agentId: string): Promise<any> =>
-  $.agent.report({ agentId, subagentType: 'tune:executor', status: 'completed', text: 'done', provider: { plugin: 'tune', tier: 'user' } } as any)
+  $.agent.report({ agentId, subagentType: 'tune:code-writer', status: 'completed', text: 'done', provider: { plugin: 'tune', tier: 'user' } } as any)
 
-/** The plan tracked and an executor on Task 1, with the clock at 0. */
+/** The plan tracked and a code-writer on Task 1, with the clock at 0. */
 async function running($: any, on: any): Promise<{ clock: any; world: any }> {
   const clock = mock.clock(on, { now: 0 })
   const world = makeIo()

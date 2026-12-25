@@ -36,18 +36,18 @@ test('show tags the three stage agents', async () => {
 
   expect(text).toMatch(/^spec-writer\s+fable \/ high  \(spec\)$/m)
   expect(text).toMatch(/^implementation-plan-writer\s+opus \/ high  \(plan\)$/m)
-  expect(text).toMatch(/^executor\s+sonnet \/ high  \(build\)$/m)
+  expect(text).toMatch(/^code-writer\s+sonnet \/ medium  \(build\)$/m)
 })
 
-test('set executor effort max changes the level of the profile in force', async () => {
+test('set code-writer effort max changes the level of the profile in force', async () => {
   const fake = makeIo()
-  const { text, changed } = await run(fake.io, words('set executor effort max'))
+  const { text, changed } = await run(fake.io, words('set code-writer effort max'))
   const world = await load(fake.io)
 
   expect(changed).toBe(true)
-  expect(get(world, 'build').roles.executor!.effort).toBe('max')
+  expect(get(world, 'build').roles['code-writer']!.effort).toBe('max')
   expect(kind(world, 'build')).toBe('changed')
-  expect(text).toMatch(/^build: executor effort is now max\./)
+  expect(text).toMatch(/^build: code-writer effort is now max\./)
   expect(text).toContain('reset build')
 })
 
@@ -65,12 +65,12 @@ test('set takes a dial by its path, a list, and the rest of the line for text', 
 
 test('set ... in fast changes another profile', async () => {
   const fake = makeIo({ profiles: { fast: FAST } })
-  const { text } = await run(fake.io, words('set executor model opus in fast'))
+  const { text } = await run(fake.io, words('set code-writer model opus in fast'))
   const world = await load(fake.io)
 
-  expect(get(world, 'fast').roles.executor!.model).toBe('opus')
-  expect(get(world, 'build').roles.executor!.model).toBe('sonnet')
-  expect(text).toMatch(/^fast: executor model is now opus\.$/)
+  expect(get(world, 'fast').roles['code-writer']!.model).toBe('opus')
+  expect(get(world, 'build').roles['code-writer']!.model).toBe('sonnet')
+  expect(text).toMatch(/^fast: code-writer model is now opus\.$/)
 })
 
 test('new, use, delete and reset each change the profiles', async () => {
@@ -101,7 +101,7 @@ test('a refused change answers one line and saves nothing', async () => {
     ['new Fast', /^tune: 'Fast': a name is lower-case letters/],
     ['delete build yes', /^tune: build is a shipped profile and cannot be deleted$/],
     ['use nothing', /^tune: no profile named 'nothing'$/],
-    ['set executor effort huge', /^tune: roles\.executor\.effort: must be one of/],
+    ['set code-writer effort huge', /^tune: roles\.code-writer\.effort: must be one of/],
     ['set volume 11', /^tune: volume: is not a dial Tune knows$/],
     ['brief nothing', /^tune: no profile named 'nothing'$/],
   ]
@@ -135,7 +135,7 @@ test('why prints a line per role with its price multiple', async () => {
 
   expect(text).toMatch(/^you\s+fable \/ high\s+4x$/m)
   expect(text).toMatch(/^implementation-plan-writer\s+opus \/ high\s+2x$/m)
-  expect(text).toMatch(/^executor\s+sonnet \/ high\s+1x$/m)
+  expect(text).toMatch(/^code-writer\s+sonnet \/ medium\s+1x$/m)
   expect(text).toMatch(/^writer\s+haiku \/ high\s+0\.05x$/m)
   expect(text).toContain('Speed and intelligence. The starting point for agentic coding.')
   expect(text).toContain('Effort has no price of its own.')
@@ -155,10 +155,10 @@ test('"in <word>" names another profile only when there is one of that name', as
   await run(fake.io, words('set start_higher sign-in, logs in staging'))
   expect(get(await load(fake.io), 'build').start_higher).toEqual(['sign-in', 'logs in staging'])
 
-  await run(fake.io, words('set executor effort low in prod'))
+  await run(fake.io, words('set code-writer effort low in prod'))
   const world = await load(fake.io)
-  expect(get(world, 'prod').roles.executor!.effort).toBe('low')
-  expect(get(world, 'build').roles.executor!.effort).toBe('high')
+  expect(get(world, 'prod').roles['code-writer']!.effort).toBe('low')
+  expect(get(world, 'build').roles['code-writer']!.effort).toBe('medium')
 })
 
 test('the main conversation takes the short form too, and quotes in a note are kept', async () => {
@@ -225,4 +225,19 @@ test('the old name still works when typed', async () => {
   const roles = get(await load(fake.io), 'build').roles
   expect(roles['implementation-plan-writer']).toEqual({ model: 'haiku', effort: 'max' })
   expect('planner' in roles).toBe(false)
+})
+
+test('the executor, the older name of the code-writer, still works when typed', async () => {
+  const fake = makeIo()
+  const { text, changed } = await run(fake.io, words('set executor effort max'))
+
+  expect(changed).toBe(true)
+  expect(text).toMatch(/^build: code-writer effort is now max\./)
+  expect(get(await load(fake.io), 'build').roles['code-writer']!.effort).toBe('max')
+
+  expect((await run(fake.io, words('set executor model fable'))).text).toBe('build: code-writer model is now fable.')
+  expect((await run(fake.io, words('set roles.executor.model haiku'))).text).toBe('build: roles.code-writer.model is now haiku.')
+  const roles = get(await load(fake.io), 'build').roles
+  expect(roles['code-writer']).toEqual({ model: 'haiku', effort: 'max' })
+  expect('executor' in roles).toBe(false)
 })

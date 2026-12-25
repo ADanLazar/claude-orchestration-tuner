@@ -6,14 +6,14 @@ import { BUILD, copy, latest, makeIo, ROOT } from './kit'
 test('each persona is registered at the profile\'s level', async () => {
   const fake = makeIo()
   const profile = copy(BUILD)
-  profile.roles.executor = { model: 'opus', effort: 'xhigh' }
+  profile.roles['code-writer'] = { model: 'opus', effort: 'xhigh' }
 
   expect(await apply(fake.io, profile)).toEqual([])
   expect(fake.registered.map(spec => spec.name).sort()).toEqual(Object.keys(BUILD.roles).sort())
-  expect(latest(fake, 'executor')).toEqual({
-    name: 'executor',
-    description: 'Use for executor work.',
-    prompt: 'You are the executor.',
+  expect(latest(fake, 'code-writer')).toEqual({
+    name: 'code-writer',
+    description: 'Use for code-writer work.',
+    prompt: 'You are the code-writer.',
     model: 'opus',
     effort: 'xhigh',
   })

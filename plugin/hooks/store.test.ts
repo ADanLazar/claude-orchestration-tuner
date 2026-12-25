@@ -54,12 +54,12 @@ test('create refuses a name that exists or is malformed, and saves nothing', asy
 
 test('change saves one dial of an own profile and raises the stamp', async () => {
   const fake = makeIo({ profiles: { fast: FAST }, stamp: 's4' })
-  const world = await change(fake.io, 'fast', 'roles.executor.effort', 'low')
+  const world = await change(fake.io, 'fast', 'roles.code-writer.effort', 'low')
 
-  expect(get(world, 'fast').roles.executor!.effort).toBe('low')
+  expect(get(world, 'fast').roles['code-writer']!.effort).toBe('low')
   expect(world.stamp).not.toBe('s4')
   expect(world.stamp).not.toBe('')
-  expect(world.shipped.build!.roles.executor!.effort).toBe('high')
+  expect(world.shipped.build!.roles['code-writer']!.effort).toBe('medium')
 })
 
 test('changing a shipped profile makes an own copy', async () => {
@@ -175,6 +175,7 @@ test('an older own profile is filled, and keep saves it whole', async () => {
 test('a profile saved by 0.1.0 gains the spec-writer, the investigator and the two dials', async () => {
   const older = asSavedBefore(FAST)
   older.roles.planner = { model: 'fable', effort: 'low' }
+  older.roles.executor = { model: 'opus', effort: 'max' }
   delete older.roles['spec-writer']
   delete older.roles.investigator
   delete older.questions
@@ -184,12 +185,14 @@ test('a profile saved by 0.1.0 gains the spec-writer, the investigator and the t
   expect(get(world, 'fast').roles['spec-writer']).toEqual({ model: 'fable', effort: 'high' })
   expect(get(world, 'fast').roles.investigator).toEqual({ model: 'sonnet', effort: 'high' })
   expect(get(world, 'fast').roles['implementation-plan-writer']).toEqual({ model: 'fable', effort: 'low' })
+  expect(get(world, 'fast').roles['code-writer']).toEqual({ model: 'opus', effort: 'max' })
   expect(world.filled.fast).toEqual(['questions', 'reports', 'roles.spec-writer', 'roles.investigator'])
 })
 
 test('a profile saved by 0.2.0 gains the spec-writer', async () => {
   const older = asSavedBefore(FAST)
   older.roles.planner = { model: 'fable', effort: 'low' }
+  older.roles.executor = { model: 'opus', effort: 'max' }
   delete older.roles['spec-writer']
   const world = await load(makeIo({ profiles: { fast: older } }).io)
   const roles = get(world, 'fast').roles
@@ -197,6 +200,7 @@ test('a profile saved by 0.2.0 gains the spec-writer', async () => {
   expect(roles['spec-writer']).toEqual({ model: 'fable', effort: 'high' })
   expect(Object.keys(roles)[0]).toBe('spec-writer')
   expect(roles['implementation-plan-writer']).toEqual({ model: 'fable', effort: 'low' })
+  expect(roles['code-writer']).toEqual({ model: 'opus', effort: 'max' })
   expect(world.filled.fast).toEqual(['roles.spec-writer'])
 })
 
@@ -310,9 +314,9 @@ test('a profile saved by 0.3.0 loads with every level it had', async () => {
   older.roles.executor = { model: 'haiku', effort: 'low' }
   const fake = makeIo({ profiles: { fast: older }, inForce: 'fast' })
   const world = await load(fake.io)
-  const { planner, ...others } = older.roles
+  const { planner, executor, ...others } = older.roles
 
-  expect(get(world, 'fast').roles).toEqual({ ...others, 'implementation-plan-writer': planner })
+  expect(get(world, 'fast').roles).toEqual({ ...others, 'implementation-plan-writer': planner, 'code-writer': executor })
   expect(world.filled.fast).toBe(undefined)
   expect(world.broken).toEqual({})
   expect(world.inForce).toBe('fast')
@@ -324,5 +328,5 @@ test('a profile whose rules filled the limit of 0.3.0 still loads', async () => 
   const world = await load(makeIo({ profiles: { fast: older }, inForce: 'fast' }).io)
 
   expect(world.broken).toEqual({})
-  expect(render(get(world, 'fast')).length).toBe(5057)
+  expect(render(get(world, 'fast')).length).toBe(5060)
 })

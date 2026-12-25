@@ -13,7 +13,7 @@ terminal.
 ## What you get
 
 - **Ten role agents.** Claude can hand work to a spec-writer, an
-  implementation-plan-writer, an executor, a code reviewer, a test
+  implementation-plan-writer, a code-writer, a code reviewer, a test
   engineer, a writer, a debugger, a security reviewer, a designer and an
   investigator. Each has its own
   instructions and its own level. The investigator reads the code and the
@@ -31,17 +31,18 @@ terminal.
 - **Three stages.** When Claude uses its team, work goes in three stages,
   each at its own level. As shipped, the spec-writer writes the feature
   spec on Fable, the implementation-plan-writer turns it into an
-  implementation plan on Opus, and the executor builds from the plan on Sonnet. Where something is open,
-  Claude settles it with you first. A small job skips the stages it does
-  not need. The spec and the plan are written as files in your project.
+  implementation plan on Opus, and the code-writer builds from the plan on
+  Sonnet. Where something is open, Claude settles it with you first. A
+  small job skips the stages it does not need. The spec and the plan are
+  written as files in your project.
 - **A plan as the record.** Claude keeps the plan file as the record of
   progress, and reports at each milestone.
 - **A progress view** for the plan under way. You open it when you want
   to see it.
 - **A row above the prompt** that shows the profile in use:
-  `tune: build · exec sonnet/high · review sonnet/high`. While a plan is
+  `tune: build · code sonnet/med · review sonnet/high`. While a plan is
   tracked, it also shows how many tasks are done:
-  `tune: build · 3/7 tasks · exec sonnet/high · review sonnet/high`.
+  `tune: build · 3/7 tasks · code sonnet/med · review sonnet/high`.
 - **A panel** to change any of it, which you open when you want it and
   close when you are done: type `/tune`.
 
@@ -57,7 +58,7 @@ A profile is a named set of levels and rules. Tune ships one, `build`:
 | You (the main conversation, recommended) | fable | high |
 | spec-writer | fable | high |
 | implementation-plan-writer | opus | high |
-| executor | sonnet | high |
+| code-writer | sonnet | medium |
 | code-reviewer | sonnet | high |
 | test-engineer | sonnet | medium |
 | writer | haiku | high |
@@ -126,7 +127,7 @@ field:
 | `/tune show [name]` | One profile's settings |
 | `/tune use <name>` | Switches to a profile |
 | `/tune new <name> [from <name>]` | Copies a profile |
-| `/tune set <setting> <value> [in <name>]` | Changes one setting, for example `/tune set executor effort xhigh` |
+| `/tune set <setting> <value> [in <name>]` | Changes one setting, for example `/tune set code-writer effort xhigh` |
 | `/tune set questions <value>` | How much Claude asks before a large job: `when-unclear`, `always` or `never` |
 | `/tune set reports <value>` | When Claude reports: `each-milestone`, `each-task` or `on-request` |
 | `/tune delete <name>` | Deletes one of your own profiles; it asks you to repeat the command with `yes` |
@@ -169,7 +170,7 @@ under it is a checkbox:
 ```
 
 The agents that make changes tick each box as soon as its step is done:
-the executor, the test engineer, the writer, the debugger and the
+the code-writer, the test engineer, the writer, the debugger and the
 designer.
 
 Claude tells Tune which plan to show. Tune accepts only a Markdown file
@@ -187,7 +188,7 @@ All tasks   ███████░░░░░░░   1 of 3 done · 3 of 6 s
 
 ✓ 1 Read the file              2/2   1m00s
 ▶ 2 Write the rows   ██░░░░░   1/3   0m40s   ~50s left
-     executor sonnet / high
+     code-writer sonnet / medium
 · 3 Tests                      0/1
 ```
 
@@ -293,20 +294,21 @@ Close every session that was open before the update. One left open still
 runs the old version and can write old values back over yours.
 
 Start a new conversation after the update. One you reopen may still ask
-for the planner, which no longer exists; if it does, tell it the agent is
-now called implementation-plan-writer.
+for the planner or the executor, which no longer exist; if it does, tell
+it the agents are now called implementation-plan-writer and code-writer.
 
 Version 0.3.0 adds the spec-writer, on Fable, to your own profiles as
 well. Its row is marked `new` in the panel.
 
-Version 0.4.0 renames the planner to implementation-plan-writer. A level
-you set for the planner is kept under the new name, and
-`/tune set planner …` still works.
+Version 0.4.0 renames the planner to implementation-plan-writer and the
+executor to code-writer. A level you set for either is kept under the new
+name, and `/tune set planner …` and `/tune set executor …` still work.
 
-It also changes four shipped levels (executor, code-reviewer,
-security-reviewer, designer). Your copy of `build`, and any profile you
-made, keeps all its levels. For `build`, `reset to shipped` takes the new
-ones.
+It also changes three shipped levels: code-reviewer (sonnet / high),
+security-reviewer (opus / xhigh) and designer (fable / medium). The
+code-writer's level is as it was in 0.3.0. Your copy of `build`, and any
+profile you made, keeps all its levels. For `build`, `reset to shipped`
+takes the new ones.
 
 ## Remove
 

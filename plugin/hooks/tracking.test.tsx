@@ -368,9 +368,9 @@ test("track in the panel's command field", async ($, on) => {
   await ui.unmount()
 })
 
-const spawn = ($: any, prompt: string, subagentType = 'tune:executor', more: Record<string, unknown> = {}): Promise<any> =>
+const spawn = ($: any, prompt: string, subagentType = 'tune:code-writer', more: Record<string, unknown> = {}): Promise<any> =>
   $.agent.spawn({ prompt, subagentType, description: 'work', ...more } as any)
-const report = ($: any, agentId: string, status: string, subagentType = 'tune:executor'): Promise<any> =>
+const report = ($: any, agentId: string, status: string, subagentType = 'tune:code-writer'): Promise<any> =>
   $.agent.report({ agentId, subagentType, status, text: 'done', provider: { plugin: 'tune', tier: 'user' } } as any)
 const statusOf = async ($: any): Promise<string> => String((await status($)).text)
 const ON_TASK_1 = 'Do Task 1 of the plan at /work/docs/plans/export.md'
@@ -388,7 +388,7 @@ test("an agent's start and end are followed", async ($, on) => {
   await spawn($, ON_TASK_1)
   const running = await statusOf($)
   expect(running).toMatch(/^▶ 1 Read the file/m)
-  expect(running).toMatch(/^▶ 1 Read the file.*\n {5}executor/m)
+  expect(running).toMatch(/^▶ 1 Read the file.*\n {5}code-writer/m)
   await report($, 'a1', 'completed')
   expect(await statusOf($)).toMatch(/^! 1 Read the file/m)
 
@@ -437,7 +437,7 @@ test("an agent's tick links it and starts the estimate", async ($, on) => {
   await tune($, { plan: 'docs/plans/export.md' })
 
   await spawn($, 'Work through the plan')
-  expect(await statusOf($)).toMatch(/Other agents\nexecutor/)
+  expect(await statusOf($)).toMatch(/Other agents\ncode-writer/)
   const tickAs = (step: string) =>
     $.tool.call({ tool: 'Edit', file_path: PLAN_PATH, old_string: `- [ ] ${step}`, new_string: `- [x] ${step}`, agentId: 'a1' } as any)
 
@@ -479,7 +479,7 @@ test('an agent whose report never comes', async ($, on) => {
   await tune($, { plan: 'docs/plans/export.md' })
 
   await spawn($, ON_TASK_1)
-  world.agents = [{ id: 'a1', type: 'tune:executor', taskStatus: 'completed' }]
+  world.agents = [{ id: 'a1', type: 'tune:code-writer', taskStatus: 'completed' }]
   await clock.advance(2000)
   expect(await statusOf($)).toMatch(/^! 1 Read the file/m)
 
@@ -490,7 +490,7 @@ test('an agent whose report never comes', async ($, on) => {
   expect(await statusOf($)).toMatch(/^! 1 Read the file/m)
 
   await spawn($, ON_TASK_1)
-  world.agents = [{ id: 'a3', type: 'tune:executor', taskStatus: 'killed' }]
+  world.agents = [{ id: 'a3', type: 'tune:code-writer', taskStatus: 'killed' }]
   await clock.advance(2000)
   expect(await statusOf($)).toMatch(/^✗ 1 Read the file/m)
 })
@@ -537,7 +537,7 @@ test('an agent in its own worktree shows time and no estimate', async ($, on) =>
   await $.session.start(START)
   await tune($, { plan: 'docs/plans/export.md' })
 
-  await spawn($, ON_TASK_1, 'tune:executor', { isolation: 'worktree' })
+  await spawn($, ON_TASK_1, 'tune:code-writer', { isolation: 'worktree' })
   await clock.advance(5000)
   await tick($, 'Open the file')
   const row = (await statusOf($)).split('\n').find(line => line.startsWith('▶ 1 Read the file')) ?? ''
@@ -898,7 +898,7 @@ test('a plan that briefly holds nothing keeps its times', async ($, on) => {
   world.files[PLAN_PATH] = ticked(PLAN_TEXT, 'Open the file', 'Parse the rows')
   await $.prompt.submit({ text: 'go on' } as any)
   const back = await statusOf($)
-  expect(back).toMatch(/^▶ 1 Read the file.*2\/3.*\n {5}executor/m)
+  expect(back).toMatch(/^▶ 1 Read the file.*2\/3.*\n {5}code-writer/m)
   expect(back).not.toContain('could not be read')
 })
 
@@ -965,7 +965,7 @@ test("a resumed agent's time leaves out the gap", async ($, on) => {
   await clock.set(4000)
   await report($, 'a1', 'completed')
   await clock.set(9000)
-  expect((await spawn($, '', 'tune:executor', { resume: { agentId: 'a1' } })).agentId).toBe('a1')
+  expect((await spawn($, '', 'tune:code-writer', { resume: { agentId: 'a1' } })).agentId).toBe('a1')
   await clock.set(12000)
   expect(await statusOf($)).toMatch(/^▶ 1 Read the file.*0m07s/m)
 })
@@ -978,12 +978,12 @@ test("an agent's model is named as the row names models", async ($, on) => {
   await $.session.start(START)
   await tune($, { plan: 'docs/plans/export.md' })
   await spawn($, ON_TASK_1)
-  expect(await statusOf($)).toMatch(/^ {5}executor sonnet \/ medium$/m)
+  expect(await statusOf($)).toMatch(/^ {5}code-writer sonnet \/ medium$/m)
 
   world.agents = world.agents.map((agent: any) => ({ ...agent, model: 'claude-opus-5-5' }))
-  expect(await statusOf($)).toMatch(/^ {5}executor opus \/ medium$/m)
+  expect(await statusOf($)).toMatch(/^ {5}code-writer opus \/ medium$/m)
   world.agents = world.agents.map((agent: any) => ({ ...agent, model: 'claude-mythic-1' }))
-  expect(await statusOf($)).toMatch(/^ {5}executor mythic-1 \/ medium$/m)
+  expect(await statusOf($)).toMatch(/^ {5}code-writer mythic-1 \/ medium$/m)
 })
 
 test('with nothing tracked and nobody running, status asks nothing of the clock', async ($, on) => {

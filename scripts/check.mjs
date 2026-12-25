@@ -25,7 +25,7 @@ const HEADER_KEYS = new Set(['name', 'description', 'model', 'effort', 'disallow
 // Personas that report and must never edit.
 const READ_ONLY = new Set(['code-reviewer', 'security-reviewer', 'investigator'])
 // Personas that edit and tick a plan's boxes as they go; the implementation-plan-writer writes the plan so it can be ticked.
-const TICKERS = ['executor', 'test-engineer', 'writer', 'debugger', 'designer']
+const TICKERS = ['code-writer', 'test-engineer', 'writer', 'debugger', 'designer']
 const TICK_START = "- If your task is in a plan file, tick each step's box"
 const TICK_RETRY = 'If an edit fails because the file changed, read it again and retry.'
 const PLAN_FORMAT = '- Write each task as a `### Task N: title` heading and each step under it as a `- [ ]` line. Progress is read from those boxes, so use no other heading inside a task and no checkbox outside one.'

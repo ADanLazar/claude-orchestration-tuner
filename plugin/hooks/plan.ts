@@ -13,7 +13,7 @@ export type Task = {
 }
 
 /** The personas that edit and tick a plan's boxes; progress.ts re-exports it. */
-export const TICKERS: readonly string[] = ['executor', 'test-engineer', 'writer', 'debugger', 'designer']
+export const TICKERS: readonly string[] = ['code-writer', 'test-engineer', 'writer', 'debugger', 'designer']
 
 const HEADING = /^#{1,6} (.*)$/
 const STEP = /^[ \t]*[-*+] \[([ xX])\](?: |$)/

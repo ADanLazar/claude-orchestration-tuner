@@ -11,7 +11,7 @@ export const HELP = [
   '  show [name]                       one profile\'s dials',
   '  use <name>                        put a profile in force',
   '  new <name> [from <name>]          copy a profile',
-  '  set <dial> <value> [in <name>]    change one dial, for example: set executor effort xhigh',
+  '  set <dial> <value> [in <name>]    change one dial, for example: set code-writer effort xhigh',
   '  delete <name>                     delete one of your own profiles',
   '  reset <name>                      return a changed shipped profile to its shipped values',
   '  brief [name]                      the working rules a profile gives',
@@ -162,7 +162,7 @@ async function set(io: Io, world: World, rest: string[]): Promise<Answer> {
   )
   let value = words.slice(1).join(' ')
   let said = path
-  // "executor effort high" is the short way to write "roles.executor.effort high"; "main" likewise.
+  // "code-writer effort high" is the short way to write "roles.code-writer.effort high"; "main" likewise.
   const isRole = has(profile.roles, path)
   if ((isRole || path === 'main') && (words[1] === 'model' || words[1] === 'effort')) {
     if (words.length < 3) {

@@ -10,7 +10,7 @@ export const BUILD: Profile = {
   roles: {
     'spec-writer': { model: 'fable', effort: 'high' },
     'implementation-plan-writer': { model: 'opus', effort: 'high' },
-    executor: { model: 'sonnet', effort: 'high' },
+    'code-writer': { model: 'sonnet', effort: 'medium' },
     'code-reviewer': { model: 'sonnet', effort: 'high' },
     'test-engineer': { model: 'sonnet', effort: 'medium' },
     writer: { model: 'haiku', effort: 'high' },
@@ -34,11 +34,13 @@ export const BUILD: Profile = {
 /** A deep copy, so a test can change one without touching the next test's. */
 export const copy = <T>(value: T): T => (value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T))
 
-/** A profile's roles as 0.3.0 and earlier stored them: under `planner`, in the same place. */
+const NAMED_BEFORE: Record<string, string> = { 'implementation-plan-writer': 'planner', 'code-writer': 'executor' }
+
+/** A profile's roles as 0.3.0 and earlier stored them: under `planner` and `executor`, in the same places. */
 export const asSavedBefore = (profile: Profile): any => ({
   ...copy(profile),
   roles: Object.fromEntries(
-    Object.entries(copy(profile.roles)).map(([role, level]) => [role === 'implementation-plan-writer' ? 'planner' : role, level]),
+    Object.entries(copy(profile.roles)).map(([role, level]) => [NAMED_BEFORE[role] ?? role, level]),
   ),
 })
 

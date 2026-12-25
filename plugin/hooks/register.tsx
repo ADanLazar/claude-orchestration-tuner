@@ -138,10 +138,10 @@ export function rowText(now: View, mine: Level | null, room: number, tasks?: str
   }
   const name = `tune: ${profile.name}`
   const levels: string[] = []
-  const exec = profile.roles.executor
+  const code = profile.roles['code-writer']
   const review = profile.roles['code-reviewer']
-  if (exec) {
-    levels.push(`exec ${exec.model}/${short(exec.effort)}`)
+  if (code) {
+    levels.push(`code ${code.model}/${short(code.effort)}`)
   }
   if (review) {
     levels.push(`review ${review.model}/${short(review.effort)}`)

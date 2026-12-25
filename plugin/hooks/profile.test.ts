@@ -14,8 +14,8 @@ test('validate accepts the shipped shape and returns a copy', () => {
 
 test('validate names the field', () => {
   const effort = copy(BUILD)
-  effort.roles.executor!.effort = 'huge'
-  expect(failure(() => validate(effort))).toBe('roles.executor.effort: must be one of low, medium, high, xhigh, max')
+  effort.roles['code-writer']!.effort = 'huge'
+  expect(failure(() => validate(effort))).toBe('roles.code-writer.effort: must be one of low, medium, high, xhigh, max')
 
   const missing: Record<string, unknown> = copy(BUILD)
   delete missing.order
@@ -38,7 +38,7 @@ test('validate accepts a full model id', () => {
 test('setDial changes one dial and leaves the input alone', () => {
   const before = copy(BUILD)
 
-  expect(setDial(before, 'roles.executor.effort', 'max').roles.executor!.effort).toBe('max')
+  expect(setDial(before, 'roles.code-writer.effort', 'max').roles['code-writer']!.effort).toBe('max')
   expect(setDial(before, 'main.model', 'opus').main.model).toBe('opus')
   expect(setDial(before, 'escalation', 'off').escalation).toBe(false)
   expect(setDial(before, 'order', 'time, correct, tokens').order).toEqual(['time', 'correct', 'tokens'])
@@ -64,14 +64,14 @@ test('fill takes what an older profile lacks from the shipped one', () => {
   delete older.agents
   older.roles.ghost = { model: 'opus', effort: 'low' }
   older.old = true
-  older.roles.executor.effort = 'low'
+  older.roles['code-writer'].effort = 'low'
 
   const { profile, filled } = fill(older, BUILD)
 
   expect(profile.name).toBe('fast')
   expect(profile.roles.designer).toEqual({ model: 'fable', effort: 'medium' })
   expect(profile.agents).toBe('fresh-per-task')
-  expect(profile.roles.executor!.effort).toBe('low')
+  expect(profile.roles['code-writer']!.effort).toBe('low')
   expect('ghost' in profile.roles).toBe(false)
   expect('old' in profile).toBe(false)
   expect(filled).toEqual(['agents', 'roles.designer'])
@@ -86,8 +86,8 @@ test('fill refuses what is not a profile at all, or still does not validate', ()
   expect(failure(() => fill(null, BUILD))).toBe('a profile must be a JSON object')
 
   const bad: any = copy(BUILD)
-  bad.roles.executor.effort = 'huge'
-  expect(failure(() => fill(bad, BUILD))).toMatch(/^roles\.executor\.effort: /)
+  bad.roles['code-writer'].effort = 'huge'
+  expect(failure(() => fill(bad, BUILD))).toMatch(/^roles\.code-writer\.effort: /)
 })
 
 test('validate names a wrong questions or reports value', () => {
@@ -110,6 +110,7 @@ test('setDial changes questions and reports', () => {
 test('fill gives a profile saved by 0.1.0 the two dials', () => {
   const older: Record<string, any> = asSavedBefore(BUILD)
   older.roles.planner = { model: 'fable', effort: 'low' }
+  older.roles.executor = { model: 'opus', effort: 'max' }
   delete older.questions
   delete older.reports
   const { profile, filled } = fill(older, BUILD)
@@ -117,6 +118,7 @@ test('fill gives a profile saved by 0.1.0 the two dials', () => {
   expect(profile.questions).toBe('when-unclear')
   expect(profile.reports).toBe('each-milestone')
   expect(profile.roles['implementation-plan-writer']).toEqual({ model: 'fable', effort: 'low' })
+  expect(profile.roles['code-writer']).toEqual({ model: 'opus', effort: 'max' })
   expect(filled).toEqual(['questions', 'reports'])
 })
 
@@ -139,5 +141,27 @@ test('both names stored: the new one wins', () => {
 
   expect(profile.roles['implementation-plan-writer']).toEqual({ model: 'haiku', effort: 'low' })
   expect('planner' in profile.roles).toBe(false)
+  expect(filled).toEqual([])
+})
+
+test('a stored executor level moves to the new name', () => {
+  const older = asSavedBefore(BUILD)
+  older.roles.executor = { model: 'opus', effort: 'max' }
+  const { profile, filled } = fill(older, BUILD)
+
+  expect(profile.roles['code-writer']).toEqual({ model: 'opus', effort: 'max' })
+  expect('executor' in profile.roles).toBe(false)
+  expect(filled).toEqual([])
+  expect(Object.keys(profile.roles)).toEqual(Object.keys(BUILD.roles))
+})
+
+test('both names of the code-writer stored: the new one wins', () => {
+  const both: any = copy(BUILD)
+  both.roles.executor = { model: 'opus', effort: 'max' }
+  both.roles['code-writer'] = { model: 'haiku', effort: 'low' }
+  const { profile, filled } = fill(both, BUILD)
+
+  expect(profile.roles['code-writer']).toEqual({ model: 'haiku', effort: 'low' })
+  expect('executor' in profile.roles).toBe(false)
   expect(filled).toEqual([])
 })
