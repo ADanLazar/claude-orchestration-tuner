@@ -105,6 +105,13 @@ test('Task N in a ticking persona\'s prompt links it', () => {
 
 const endedAfterRun = (): Progress => agentEnded(agentStarted(tracked(), codeWriter('a1', 'Do Task 1'), 1000), 'a1', 'completed', 5000)
 
+test('an agent under the code-writer\'s earlier name still ticks', () => {
+  const state = agentStarted(tracked(), { id: 'a1', type: 'tune:executor', prompt: 'Do Task 2', apart: false }, 1000)
+
+  expect(state.marks[K2]!.agent).toBe('a1')
+  expect(stateOf(state, K2)).toBe('running')
+})
+
 test('a resumed agent\'s time leaves out the gap', () => {
   const ended = endedAfterRun()
   expect(elapsed(ended, K1, 8000)).toBe(4000)

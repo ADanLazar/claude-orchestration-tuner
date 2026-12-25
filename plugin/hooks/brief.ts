@@ -46,13 +46,13 @@ const stages = (asks: boolean, shaping: boolean): string =>
   `acceptance criteria, order of work. The work then goes in ${shaping ? 'four' : 'three'} stages: ` +
   (shaping
     ? 'tune:feature-shaping digs and keeps the record of what the person wants while you settle it ' +
-      'with them, '
+      'with them (give it their answers, quoted), '
     : '') +
   `tune:spec-writer writes the feature spec${shaping ? ' from that record' : ''}, ` +
   'tune:implementation-plan-writer turns the spec into an implementation plan, and implementers ' +
-  `build from that plan. Skip the ${shaping ? 'record and the spec' : 'spec'} when what was ` +
-  'settled fits in your message to the implementation-plan-writer, and any stage the job does ' +
-  'not need. Settle the open questions a spec hands back before the plan is written.'
+  `build from that plan. Skip the ${shaping ? 'record and the spec' : 'spec'} when what ` +
+  `${shaping ? 'is wanted' : 'was settled'} fits in your message to the implementation-plan-writer, and any stage ` +
+  'the job does not need. Settle the open questions a spec hands back before the plan is written.'
 // A specialist is named with the kind of work it is for, not in the general list.
 const SPECIALISTS: Record<string, string> = {
   investigator: 'tune:investigator to read the code and documents around a request before it is shaped or planned',
@@ -118,7 +118,10 @@ function sentenceList(items: string[]): string {
 }
 
 function rolesBullet(profile: Profile): string {
-  const names = Object.keys(profile.roles)
+  // Where nothing is asked there is no shaping stage, so the list does not offer its agent.
+  const names = Object.keys(profile.roles).filter(
+    name => !(profile.questions === 'never' && name === 'feature-shaping'),
+  )
   const general = names.filter(name => !(name in SPECIALISTS)).map(name => `tune:${name}`)
   const special = Object.keys(SPECIALISTS)
     .filter(name => names.includes(name))

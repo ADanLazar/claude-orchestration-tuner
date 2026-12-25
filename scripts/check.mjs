@@ -28,6 +28,13 @@ const READ_ONLY = new Set(['code-reviewer', 'security-reviewer', 'investigator']
 const TICKERS = ['code-writer', 'test-engineer', 'writer', 'debugger', 'designer']
 const TICK_START = "- If your task is in a plan file, tick each step's box"
 const TICK_RETRY = 'If an edit fails because the file changed, read it again and retry.'
+// What the feature-shaping prompt must hold for the record to be trusted.
+const RECORD_RULES = [
+  'Only add',
+  'Quote the person exactly',
+  'Leave out passwords',
+  'Write as though you had spoken with the person',
+]
 const PLAN_FORMAT = '- Write each task as a `### Task N: title` heading and each step under it as a `- [ ]` line. Progress is read from those boxes, so use no other heading inside a task and no checkbox outside one.'
 
 function readJson(file) {
@@ -139,6 +146,15 @@ for (const name of files) {
   if (role === 'implementation-plan-writer' && !bodyLines.includes(PLAN_FORMAT)) {
     fault(file, 'the plan format line is missing')
   }
+  if (role === 'feature-shaping') {
+    const missing = RECORD_RULES.filter(text => !agent.body.includes(text))
+    if (missing.length > 0) {
+      fault(file, `the record's rules are missing: ${missing.join(', ')}`)
+    }
+  }
+  if (role === 'spec-writer' && !agent.body.includes('If you were given a shaping record')) {
+    fault(file, 'the line that rests the spec on the shaping record is missing')
+  }
   if (agent.body.length === 0) {
     fault(file, 'no prompt')
   } else if (agent.body.length > PROMPT_LIMIT) {
@@ -167,8 +183,11 @@ if (skill === undefined) {
   if (!skill.body.includes('tune:spec-writer')) {
     fault(skillFile, 'the skill must hand a spec to tune:spec-writer')
   }
-  if (!skill.body.includes('tune:feature-shaping')) {
-    fault(skillFile, 'the skill must keep the record through tune:feature-shaping')
+  if (!skill.body.includes('the answer in quotation marks')) {
+    fault(skillFile, "the skill must send the person's answers to the record")
+  }
+  if (!skill.body.includes("the yes in the person's own words")) {
+    fault(skillFile, 'the skill must send what was agreed to the record')
   }
   if (!skill.body.includes('before planning')) {
     fault(skillFile, "the skill must say to settle the spec's open questions before planning")

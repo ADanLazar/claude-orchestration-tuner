@@ -47,7 +47,8 @@ export const NOTHING: Progress = { plan: null, label: '', unread: false, anywher
 const has = (object: object, key: string): boolean => Object.prototype.hasOwnProperty.call(object, key)
 const markOf = (marks: Record<string, Mark>, key: string): Mark | undefined => (has(marks, key) ? marks[key] : undefined)
 
-const isTicker = (type: string): boolean => TICKERS.some(name => type === `tune:${name}`)
+// `tune:executor` is the code-writer's earlier name, still running in a session opened before the rename.
+const isTicker = (type: string): boolean => type === 'tune:executor' || TICKERS.some(name => type === `tune:${name}`)
 const ticked = (task: Task): number => task.steps.filter(Boolean).length
 const runOf = (state: Progress, id: string | null): AgentRun | undefined =>
   id === null ? undefined : state.agents.find(agent => agent.id === id)

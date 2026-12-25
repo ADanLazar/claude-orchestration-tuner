@@ -45,7 +45,9 @@ terminal.
   under `docs/shaping/` unless your project has its own place for such
   notes. Its entries are dated, and they are added to and never reworded,
   so you can look back later at what was asked for and who decided what.
-  The spec is written from it and names it.
+  The spec is written from it and names it. It leaves out passwords,
+  keys and other people's personal details, and says where it left
+  something out.
 - **A plan as the record.** Claude keeps the plan file as the record of
   progress, and reports at each milestone.
 - **A progress view** for the plan under way. You open it when you want
@@ -261,7 +263,10 @@ The desktop app has not been tried with the progress view.
 
 ## What it does not do
 
-- It sends nothing anywhere and keeps no record of what you do.
+- Tune itself sends nothing anywhere and keeps no log of what you do. The
+  shaping record is a file in your project that quotes what you said
+  about a feature: anyone who can see the project's files can read it.
+  While researching a feature, an agent may search the web.
 - Apart from the shaping record, the spec and the plan its agents write,
   and the boxes that Claude and its agents tick in a plan, it changes no
   file of yours on its own account. Your own
@@ -318,6 +323,8 @@ well. Its row is marked `new` in the panel.
 Version 0.4.0 renames the planner to implementation-plan-writer and the
 executor to code-writer. A level you set for either is kept under the new
 name, and `/tune set planner …` and `/tune set executor …` still work.
+If you wrote either old name in your notes or in a CLAUDE.md, change it
+there.
 
 It also changes three shipped levels: code-reviewer (sonnet / high),
 security-reviewer (opus / xhigh) and designer (fable / medium). The

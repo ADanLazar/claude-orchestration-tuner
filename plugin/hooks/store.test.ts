@@ -333,5 +333,5 @@ test('a profile whose rules filled the limit of 0.3.0 still loads', async () => 
   const world = await load(makeIo({ profiles: { fast: older }, inForce: 'fast' }).io)
 
   expect(world.broken).toEqual({})
-  expect(render(get(world, 'fast')).length).toBe(5216)
+  expect(render(get(world, 'fast')).length).toBe(5246)
 })
