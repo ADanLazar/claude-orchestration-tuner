@@ -38,7 +38,7 @@ test('validate accepts a full model id', () => {
 test('setDial changes one dial and leaves the input alone', () => {
   const before = copy(BUILD)
 
-  expect(setDial(before, 'roles.executor.effort', 'high').roles.executor!.effort).toBe('high')
+  expect(setDial(before, 'roles.executor.effort', 'max').roles.executor!.effort).toBe('max')
   expect(setDial(before, 'main.model', 'opus').main.model).toBe('opus')
   expect(setDial(before, 'escalation', 'off').escalation).toBe(false)
   expect(setDial(before, 'order', 'time, correct, tokens').order).toEqual(['time', 'correct', 'tokens'])

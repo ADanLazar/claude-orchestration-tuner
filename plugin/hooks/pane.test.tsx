@@ -189,6 +189,14 @@ async function rowWidths(ui: any): Promise<number[]> {
     .map(box => width(box))
 }
 
+/** A full model id on the longest name: the row is too wide even without its tag. */
+function longModel(): typeof FAST {
+  const own = copy(FAST)
+  own.roles['implementation-plan-writer'] = { model: 'claude-sonnet-5-5', effort: 'medium' }
+
+  return own
+}
+
 /** Every role at the widest short values, and the long name's row marked new: its level is then the shipped one. */
 function widest(): ReturnType<typeof makeIo> {
   const even = copy(FAST)
@@ -205,13 +213,28 @@ function widest(): ReturnType<typeof makeIo> {
 }
 
 test('no levels row is wider than the pane', async ($, on) => {
-  fake(on, makeIo())
+  fake(on, makeIo({ profiles: { fast: longModel() } }))
   await $.session.start(START)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   const widths = await rowWidths(ui)
 
   expect(widths.length).toBe(10)
   expect(widths.filter(width => width > PANE.props.bodyColumns)).toEqual([])
+
+  await ui.press({ key: 'use:fast' })
+  const longer = await rowWidths(ui)
+  expect(longer.length).toBe(10)
+  expect(longer.filter(width => width > PANE.props.bodyColumns)).toEqual([])
+  await ui.unmount()
+})
+
+test('a long name gives way to a long model', async ($, on) => {
+  fake(on, makeIo({ profiles: { fast: longModel() }, inForce: 'fast' }))
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect((await rowWidths(ui))[1]! <= PANE.props.bodyColumns).toBe(true)
+  expect((await personaRows(ui))[1]).toMatch(/^implement\S*…\s+claude-sonnet-5-5\s+medium$/)
   await ui.unmount()
 })
 
@@ -254,6 +277,29 @@ test('a long name keeps a space before its level under running now', async ($, o
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
   expect(await words(ui)).toMatch(/implementation-plan-writer opus \/ high/)
+  await ui.unmount()
+})
+
+test('a running row too wide for the pane leaves out its token count', async ($, on) => {
+  const world = makeIo()
+  world.agents = [
+    {
+      id: 'a1',
+      type: 'tune:implementation-plan-writer',
+      taskStatus: 'running',
+      model: 'claude-sonnet-5-5',
+      effort: 'medium',
+      tokenCount: 1_200_000,
+    },
+  ]
+  fake(on, world)
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const rows = (await words(ui)).split('\n').filter(line => line.includes('sonnet / medium'))
+
+  expect(rows.length).toBe(1)
+  expect(rows[0]!.length <= PANE.props.bodyColumns).toBe(true)
+  expect(rows[0]).toMatch(/^implementation-plan-writer sonnet \/ medium$/)
   await ui.unmount()
 })
 

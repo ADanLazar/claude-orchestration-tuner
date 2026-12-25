@@ -129,9 +129,9 @@ test('/tune with words answers, applies the change and hands over changed rules'
   fake(on, world)
   await $.session.start(START)
 
-  const level = await $.command.run({ command: 'tune', args: 'set executor effort high' } as any)
-  expect(level.text).toMatch(/^build: executor effort is now high\./)
-  expect(latest(world, 'executor')!.effort).toBe('high')
+  const level = await $.command.run({ command: 'tune', args: 'set executor effort max' } as any)
+  expect(level.text).toMatch(/^build: executor effort is now max\./)
+  expect(latest(world, 'executor')!.effort).toBe('max')
   // Levels are not in the rules, so the conversation has nothing new to read.
   expect(level.context ?? []).toEqual([])
 
@@ -197,4 +197,33 @@ test('turn.step passes the request through', async ($, on) => {
 
   expect(world.requests).toBe(1)
   expect(pieces.some(piece => piece.text === 'ran at max')).toBe(true)
+})
+
+test('a reload hands the new rules to the open conversation', async ($, on) => {
+  const world = makeIo()
+  fake(on, world)
+  await $.session.start(START)
+  const before = await $.prompt.submit({ text: 'before' } as any)
+  expect(before.context ?? []).toEqual([])
+
+  // An update brings other rules, and the plugin is loaded again under the open conversation.
+  world.files['/plugins/tune/profiles/build.json'] = JSON.stringify({ ...copy(BUILD), review: 'each-task' })
+  await $.session.start(START)
+  const sent = await $.prompt.submit({ text: 'after' } as any)
+
+  expect(sent.context?.[0]).toContain('Review after each task.')
+})
+
+test('a session started after another ended is handed nothing', async ($, on) => {
+  const world = makeIo()
+  fake(on, world)
+  await $.session.start(START)
+  await $.session.end({ sessionId: 's1', reason: 'clear' } as any)
+
+  // The next session composes its own prompt, with the rules as they are now.
+  world.files['/plugins/tune/profiles/build.json'] = JSON.stringify({ ...copy(BUILD), review: 'each-task' })
+  await $.session.start(START)
+  const sent = await $.prompt.submit({ text: 'go' } as any)
+
+  expect(sent.context ?? []).toEqual([])
 })

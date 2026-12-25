@@ -734,8 +734,9 @@ export const register: Register = on => {
     }
     try {
       const now = await refresh($)
-      // The system prompt carries these rules from the first request on.
-      await update($, seenBrief, () => now.brief)
+      // The system prompt carries these rules from the first request on. A reload keeps the open
+      // conversation's prompt, so the rules it has stay marked and the new ones are handed over.
+      await update($, seenBrief, seen => seen ?? now.brief)
     } catch {
       // The session must start whatever happens to Tune.
     }
@@ -763,6 +764,8 @@ export const register: Register = on => {
         stopPoll()
         stopBeat()
         await update($, progress, () => NOTHING)
+        // The next session composes its own prompt.
+        await update($, seenBrief, () => null)
       })
     } catch {
       // A session ends whatever happens to Tune.
@@ -1204,11 +1207,17 @@ export const register: Register = on => {
           {mismatch ? `   (now: ${mine?.effort} - set with /effort ${profile.main.effort})` : ''}
         </Text>
         {Object.entries(profile.roles).map(([role, level]) => {
-          const label = `${nameCell(role, column)}${filled.includes(`roles.${role}`) ? 'new ' : ''}`
+          const mark = filled.includes(`roles.${role}`) ? 'new ' : ''
+          const pickers = `${level.model} ▾ ${level.effort} ▾`.length
+          let label = `${nameCell(role, column)}${mark}`
           // A full model id already fills the row, so it gets no tag.
           const tag = STAGES[role] !== undefined && MODELS.includes(level.model) ? ` ${STAGES[role]}` : ''
           // A picker draws its value and then " ▾"; one space stands between the two.
-          const width = label.length + `${level.model} ▾ ${level.effort} ▾`.length + tag.length
+          const width = label.length + pickers + tag.length
+          // Still too wide without its tag: the name is cut to what is left, but stays readable.
+          if (width - tag.length > e.props.bodyColumns) {
+            label = `${clip(role, Math.max(8, e.props.bodyColumns - pickers - mark.length - 1))} ${mark}`
+          }
 
           return (
             <Box>
@@ -1307,13 +1316,18 @@ export const register: Register = on => {
         <Text dimColor>one level up for: {profile.start_higher.join(', ') || 'nothing'}</Text>
         <Text dimColor>── running now ──</Text>
         {running.length === 0 && <Text dimColor>no agents running</Text>}
-        {running.slice(0, 12).map((agent: any) => (
-          <Text>
-            {nameCell(String(agent.type).replace(/^tune:/, ''), column)}
-            {familyOf(String(agent.model ?? '?'))} / {agent.effort ?? '-'}
-            {typeof agent.tokenCount === 'number' ? `   ${thousands(agent.tokenCount)}` : ''}
-          </Text>
-        ))}
+        {running.slice(0, 12).map((agent: any) => {
+          const name = nameCell(String(agent.type).replace(/^tune:/, ''), column)
+          const row = `${name}${familyOf(String(agent.model ?? '?'))} / ${agent.effort ?? '-'}`
+          const used = typeof agent.tokenCount === 'number' ? `   ${thousands(agent.tokenCount)}` : ''
+
+          return (
+            <Text>
+              {row}
+              {row.length + used.length <= e.props.bodyColumns ? used : ''}
+            </Text>
+          )
+        })}
         <Box>
           <Button
             key="why"

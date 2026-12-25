@@ -107,7 +107,8 @@ The panel lists the three stage agents first and tags them `spec`,
 `plan` and `build`. To change the level of a stage, change the model or
 effort of its agent. A row whose model was typed as a full model name
 with `/tune set`, and not picked from the list, shows no tag;
-`/tune show` tags it all the same.
+`/tune show` tags it all the same. A row too long for the panel shows no
+tag either, and a very long row shortens the agent's name.
 
 The first time you change `build`, Tune saves the result as your own copy
 of it. Your copy stays as you left it when the plugin is updated. If an
@@ -125,7 +126,7 @@ field:
 | `/tune show [name]` | One profile's settings |
 | `/tune use <name>` | Switches to a profile |
 | `/tune new <name> [from <name>]` | Copies a profile |
-| `/tune set <setting> <value> [in <name>]` | Changes one setting, for example `/tune set executor effort high` |
+| `/tune set <setting> <value> [in <name>]` | Changes one setting, for example `/tune set executor effort xhigh` |
 | `/tune set questions <value>` | How much Claude asks before a large job: `when-unclear`, `always` or `never` |
 | `/tune set reports <value>` | When Claude reports: `each-milestone`, `each-task` or `on-request` |
 | `/tune delete <name>` | Deletes one of your own profiles; it asks you to repeat the command with `yes` |
@@ -288,6 +289,13 @@ itself. The desktop app's Plugins screen should offer the same update;
 that has not been checked. Your own profiles and your choice of profile
 are kept through an update.
 
+Close every session that was open before the update. One left open still
+runs the old version and can write old values back over yours.
+
+Start a new conversation after the update. One you reopen may still ask
+for the planner, which no longer exists; if it does, tell it the agent is
+now called implementation-plan-writer.
+
 Version 0.3.0 adds the spec-writer, on Fable, to your own profiles as
 well. Its row is marked `new` in the panel.
 
@@ -296,8 +304,9 @@ you set for the planner is kept under the new name, and
 `/tune set planner …` still works.
 
 It also changes four shipped levels (executor, code-reviewer,
-security-reviewer, designer). A profile you changed keeps your values;
-`reset to shipped` takes the new ones.
+security-reviewer, designer). Your copy of `build`, and any profile you
+made, keeps all its levels. For `build`, `reset to shipped` takes the new
+ones.
 
 ## Remove
 

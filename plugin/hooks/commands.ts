@@ -11,7 +11,7 @@ export const HELP = [
   '  show [name]                       one profile\'s dials',
   '  use <name>                        put a profile in force',
   '  new <name> [from <name>]          copy a profile',
-  '  set <dial> <value> [in <name>]    change one dial, for example: set executor effort high',
+  '  set <dial> <value> [in <name>]    change one dial, for example: set executor effort xhigh',
   '  delete <name>                     delete one of your own profiles',
   '  reset <name>                      return a changed shipped profile to its shipped values',
   '  brief [name]                      the working rules a profile gives',
